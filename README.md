@@ -16,6 +16,9 @@ Each film gets its own token launch on [Meteora's Dynamic Bonding Curve](https:/
 - Sell your tokens back to the curve before it completes.
 - Watch the frames clear from the pool's real progress.
 - See backers' names, read from Solana. A name only appears if the wallet that paid received tokens in that same transaction.
+- Open a profile for any backer: their title card, frames paid for and every gift, read from Solana.
+- Save the title card as a picture or share it on X.
+- Preview the whole rescue with a slider, no wallet needed.
 - Drag a light across a damaged frame on the home page to see the idea.
 
 ## How it uses Meteora

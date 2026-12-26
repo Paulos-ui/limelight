@@ -9,3 +9,18 @@ export type CampaignState = {
   complete: boolean;
   credits: Credit[];
 };
+
+export type BackerTrade = { signature: string; time: number | null; sol: number; tokens: number; name: string | null };
+
+export type Backer = {
+  address: string;
+  /** The name on the most recent purchase that carried one. */
+  name: string | null;
+  tokens: number;
+  /** SOL paid in minus SOL taken back out, over the trades listed. */
+  netSol: number;
+  targetSol: number;
+  trades: BackerTrade[];
+  /** True when older trades exist beyond the ones listed. */
+  more: boolean;
+};

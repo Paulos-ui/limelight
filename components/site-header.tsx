@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export function SiteHeader({ inApp = false }: { inApp?: boolean }) {
+export function SiteHeader() {
   return (
     <header className="site-header">
       <Link href="/" className="home-link"><img src="/brand/icon-black.svg" alt="Limelight home" /></Link>
@@ -10,7 +10,7 @@ export function SiteHeader({ inApp = false }: { inApp?: boolean }) {
         <Link href="/#money">The money</Link>
         <Link href="/#questions">Questions</Link>
       </nav>
-      {inApp ? <Link href="/" className="open">Read the story</Link> : <Link href="/app" className="open">Open the app</Link>}
+      <Link href="/app" className="open">Open the app</Link>
     </header>
   );
 }

@@ -1,16 +1,12 @@
 import "server-only";
 import { DynamicBondingCurveClient } from "@meteora-ag/dynamic-bonding-curve-sdk";
-import { Connection, LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
+import { connection } from "./connection";
 import { readCredit } from "./credits";
 import type { Launch } from "./launch";
-import { steadyFetch } from "./rpc";
 import type { CampaignState, Credit } from "./types";
 import { tokensGained } from "./verify";
 
-const connection = new Connection(process.env.RPC_URL || "https://api.devnet.solana.com", {
-  commitment: "confirmed",
-  fetch: steadyFetch,
-});
 const client = new DynamicBondingCurveClient(connection, "confirmed");
 const MAX_CREDITS = 40;
 

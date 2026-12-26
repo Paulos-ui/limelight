@@ -8,6 +8,8 @@ import { NAME_LIMIT } from "@/lib/credits";
 import { friendlyError } from "@/lib/errors";
 import { buildTrade, quoteTrade, toUnits } from "@/lib/trade";
 import type { CampaignState } from "@/lib/types";
+import Link from "next/link";
+import { useWalletDialog } from "./wallet-dialog";
 
 const AMOUNTS = ["0.05", "0.125", "0.25"];
 
@@ -26,7 +28,8 @@ type Props = {
 
 export function BackForm({ data, name, onName, onTraded }: Props) {
   const { connection } = useConnection();
-  const { wallets, wallet, select, connect, disconnect, connected, connecting, publicKey, sendTransaction } = useWallet();
+  const { connected, connecting, publicKey, sendTransaction } = useWallet();
+  const openWallets = useWalletDialog();
   const [amount, setAmount] = useState(AMOUNTS[0]!);
   const [holding, setHolding] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ step: "idle" });
@@ -89,8 +92,6 @@ export function BackForm({ data, name, onName, onTraded }: Props) {
     void trade("buy", amount);
   }
 
-  const available = wallets.filter((w) => w.readyState === "Installed" || w.readyState === "Loadable");
-
   return (
     <form className="back" onSubmit={submit}>
       <label htmlFor="credit-name">Name for the credits</label>
@@ -118,40 +119,17 @@ export function BackForm({ data, name, onName, onTraded }: Props) {
         </div>
       </fieldset>
 
-      {!connected ? (
-        <div className="wallets">
-          {available.length === 0 ? (
-            <p>
-              No Solana wallet found in this browser. Install one such as Phantom or Solflare, switch it to devnet, then
-              reload this page.
-            </p>
-          ) : wallet ? (
-            <>
-              <button type="button" className="primary" disabled={connecting} onClick={() => connect().catch((e) => setStatus({ step: "failed", message: friendlyError(e) }))}>
-                {connecting ? "Connecting…" : `Connect ${wallet.adapter.name}`}
-              </button>
-              <button type="button" className="quiet" onClick={() => void disconnect()}>
-                Choose another wallet
-              </button>
-            </>
-          ) : (
-            available.map((w) => (
-              <button type="button" className="primary" key={w.adapter.name} onClick={() => select(w.adapter.name)}>
-                Use {w.adapter.name}
-              </button>
-            ))
-          )}
-        </div>
-      ) : (
-        <div className="wallets">
+      <div className="wallets">
+        {connected ? (
           <button type="submit" className="primary" disabled={!data || working || complete}>
             {complete ? "Every frame is saved" : `Give ${amount} SOL`}
           </button>
-          <button type="button" className="quiet" onClick={() => void disconnect()}>
-            Disconnect {publicKey?.toBase58().slice(0, 4)}…{publicKey?.toBase58().slice(-4)}
+        ) : (
+          <button type="button" className="primary" onClick={openWallets}>
+            {connecting ? "Connecting…" : "Connect wallet to give"}
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
       {connected && holding && Number(holding) > 0 && !complete && (
         <p className="holding">
@@ -168,7 +146,8 @@ export function BackForm({ data, name, onName, onTraded }: Props) {
           <a href={explorer("tx", status.signature)} target="_blank" rel="noreferrer">
             See the transaction
           </a>
-        )}
+        )}{" "}
+        {status.step === "done" && <Link href="/app/profile">See your profile</Link>}
       </p>
     </form>
   );

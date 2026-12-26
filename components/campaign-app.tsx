@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { CAMPAIGN, explorer } from "@/lib/campaign";
 import { cleanName } from "@/lib/credits";
-import { currentFrame } from "@/lib/frames";
+import { currentFrame, FRAME_COUNT, framesSaved } from "@/lib/frames";
 import { BackForm } from "./back-form";
 import { CreditRoll } from "./credit-roll";
 import { FilmStrip } from "./film-strip";
@@ -12,7 +12,9 @@ import { useCampaign } from "./use-campaign";
 export function CampaignApp() {
   const { data, problem, refresh } = useCampaign();
   const [name, setName] = useState("");
+  const [preview, setPreview] = useState<number | null>(null);
   const progress = data?.progress ?? 0;
+  const shown = preview ?? progress;
   const next = currentFrame(progress);
 
   return (
@@ -24,7 +26,27 @@ export function CampaignApp() {
           {data && <a href={explorer("address", data.pool)} target="_blank" rel="noreferrer">See the pool on Solana</a>}
         </div>
       </div>
-      <FilmStrip progress={progress} />
+      <FilmStrip progress={shown} />
+      <div className="preview">
+        <label htmlFor="preview">See the whole rescue, no wallet needed</label>
+        <input
+          id="preview"
+          type="range"
+          min={0}
+          max={100}
+          value={Math.round(shown * 100)}
+          onChange={(e) => setPreview(Number(e.target.value) / 100)}
+          aria-valuetext={`${framesSaved(shown)} of ${FRAME_COUNT} frames clean`}
+        />
+        {preview === null ? (
+          <p>Drag to fund the film and watch the damage clear.</p>
+        ) : (
+          <p>
+            <b>Preview only.</b> This is the film at {Math.round(shown * 100)}% of its target. The real one is at {Math.round(progress * 100)}%.{" "}
+            <button type="button" className="quiet" onClick={() => setPreview(null)}>Back to the live film</button>
+          </p>
+        )}
+      </div>
       <section className="can">
         <div>
           <h2>Sign the can</h2>

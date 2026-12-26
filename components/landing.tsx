@@ -9,7 +9,7 @@ import { RestoreFrame } from "./restore-frame";
 import { useCampaign } from "./use-campaign";
 
 const QUESTIONS = [
-  ["Do I need to sign in?", "No. There are no accounts, emails or passwords. You can look at everything without a wallet. You only connect one, such as Phantom or Solflare, when you want to give."],
+  ["Do I need to sign in?", "No. There are no accounts, emails or passwords. You can look at everything without a wallet. You only connect one, such as Phantom or Solflare, when you want to give or see your own profile."],
   ["Is this real money?", "No. This version runs on devnet, Solana's test network. The SOL it uses is free and has no value."],
   ["Why is it priced in SOL if it runs on Meteora?", "Meteora is the exchange and SOL is the money. Limelight's token is sold through a Meteora pool, and people pay that pool in SOL because it is what most Solana wallets already hold."],
   ["What do I get for giving?", `Some ${CAMPAIGN.tokenSymbol} tokens, and your name in the credits if you want it there. The token is not a share in the film and may end up worth less than you paid.`],
