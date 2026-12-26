@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { WalletButton } from "./wallet-button";
 
 const LINKS = [
-  { href: "/app", label: "The film" },
+  { href: "/app", label: "Films" },
   { href: "/app/premiere", label: "Premiere" },
   { href: "/app/profile", label: "Profile" },
 ];
@@ -16,7 +16,7 @@ export function AppHeader() {
       <Link href="/" className="home-link"><img src="/brand/icon-black.svg" alt="Limelight home" /></Link>
       <nav aria-label="App">
         {LINKS.map(({ href, label }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{label}</Link>
+          <Link key={href} href={href} aria-current={path === href || (href === "/app" && path.startsWith("/app/film")) ? "page" : undefined}>{label}</Link>
         ))}
       </nav>
       <WalletButton />

@@ -1,7 +1,5 @@
-import { CAMPAIGN } from "./campaign";
-
 /** Draws the backer's title card as a picture they can keep or post. */
-export async function titleCard(name: string): Promise<Blob | null> {
+export async function titleCard(name: string, film: string): Promise<Blob | null> {
   const style = getComputedStyle(document.documentElement);
   const display = `${style.getPropertyValue("--font-display")}, Georgia, serif`;
   const text = `${style.getPropertyValue("--font-text")}, sans-serif`;
@@ -26,7 +24,7 @@ export async function titleCard(name: string): Promise<Blob | null> {
     while (ctx.measureText(line).width > 1340 && (px -= 4) > 30);
     ctx.fillText(line, 800, y);
   };
-  fit(CAMPAIGN.film, 58, display, 230);
+  fit(film, 58, display, 230);
   fit("Restored with the help of", 36, text, 350);
   fit(name, 150, display, 520);
   fit("Sample campaign on Solana devnet", 30, text, 650);

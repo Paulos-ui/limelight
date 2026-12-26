@@ -1,18 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { drawFrame } from "@/lib/film-frame";
+import { CROP, drawFrame } from "@/lib/film-frame";
 import { currentFrame, FRAME_COUNT, frameDamage } from "@/lib/frames";
-import { STILLS } from "@/lib/stills";
+import { type Still, STILLS } from "@/lib/stills";
 
 const WIDTH = 520;
 const HEIGHT = 390;
-/** Trims the scan's soft edges. The stills are 576 by 432. */
-const CROP = { x: 8, y: 6, width: 560, height: 420 };
-const TINT = "#ffc665";
 const CLEAN_MS = 1100;
 
 /** Eight frames whose damage follows the pool's real funding progress. */
-export function FilmStrip({ progress }: { progress: number }) {
+export function FilmStrip({ progress, stills = STILLS, tint = "#ffc665" }: { progress: number; stills?: readonly Still[]; tint?: string }) {
   const strip = useRef<HTMLDivElement>(null);
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
   const [photos, setPhotos] = useState<HTMLImageElement[] | null>(null);
@@ -20,7 +17,7 @@ export function FilmStrip({ progress }: { progress: number }) {
 
   useEffect(() => {
     let active = true;
-    const loaded = STILLS.map(async (still) => {
+    const loaded = stills.map(async (still) => {
       const image = new Image();
       image.src = still.src;
       await image.decode();
@@ -33,7 +30,7 @@ export function FilmStrip({ progress }: { progress: number }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [stills]);
 
   useEffect(() => {
     if (!photos) return;
@@ -42,7 +39,7 @@ export function FilmStrip({ progress }: { progress: number }) {
       const canvas = canvases.current[i];
       const photo = photos[i];
       if (!canvas || !photo) return;
-      drawFrame(canvas, photo, CROP, damage, TINT, 31 + i);
+      drawFrame(canvas, photo, CROP, damage, tint, 31 + i);
       shown.current[i] = damage;
     };
     if (shown.current.length === 0) {
@@ -72,7 +69,7 @@ export function FilmStrip({ progress }: { progress: number }) {
       if (t < 1) request = requestAnimationFrame(step);
     });
     return () => cancelAnimationFrame(request);
-  }, [progress, photos]);
+  }, [progress, photos, tint]);
 
   useEffect(() => {
     const element = strip.current;
@@ -110,7 +107,7 @@ export function FilmStrip({ progress }: { progress: number }) {
               width={WIDTH}
               height={HEIGHT}
               role="img"
-              aria-label={`Frame ${i + 1}: ${STILLS[i]?.alt} ${d === 0 ? "Restored." : d === 1 ? "Badly damaged." : `${Math.round((1 - d) * 100)}% restored.`}`}
+              aria-label={`Frame ${i + 1}: ${stills[i]?.alt} ${d === 0 ? "Restored." : d === 1 ? "Badly damaged." : `${Math.round((1 - d) * 100)}% restored.`}`}
             />
           ))}
         </div>

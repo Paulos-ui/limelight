@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { CampaignApp } from "@/components/campaign-app";
+import { Shelf } from "@/components/shelf";
 
-export const metadata: Metadata = { title: "Save a frame" };
+export const metadata: Metadata = { title: "Films to save" };
 
 export default function Page() {
-  return <CampaignApp />;
+  return <Shelf />;
 }

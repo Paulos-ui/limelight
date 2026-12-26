@@ -1,3 +1,5 @@
+export type Still = { src: string; alt: string };
+
 /** Eight stills in story order, from the public domain copy on Wikimedia Commons. */
 export const STILLS = [
   { src: "/film/1.jpg", alt: "A messenger boy salutes a broker at his desk." },
@@ -8,4 +10,4 @@ export const STILLS = [
   { src: "/film/6.jpg", alt: "The sister examines film in the studio's cutting room." },
   { src: "/film/7.jpg", alt: "A strip of film shows the broker with the boy." },
   { src: "/film/8.jpg", alt: "The proof is projected on a cinema screen." },
-] as const;
+] as const satisfies readonly Still[];

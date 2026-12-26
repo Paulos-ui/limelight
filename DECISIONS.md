@@ -39,3 +39,6 @@ Anyone can attach a memo to a transaction that mentions the pool. The site only 
 - Finished one rescue on devnet so the ending can be seen: Frankenstein (Edison Studios, 1910). Raised 0.25 SOL, 0.2 SOL paid out, and all remaining liquidity permanently locked. Addresses and transactions are in `data/rescue.json`. I filled it from the test wallet, and the page says so.
 - A finished film opens at `/app/premiere`. The film streams from Wikimedia Commons, so the repo holds no video. It plays without sound, because later scores may have their own rights.
 - The end credits read backers' names from the finished pool, with the same check as the live film.
+- The app opens on a shelf of films. Each open film has its own launch record, stills, story and colours in `lib/films.ts`, because silent films were tinted scene by scene.
+- Profiles cover every film, including the finished one.
+- The wallet window is drawn only when opened. Phones know about wallets the server can't, and drawing it early caused a page error there.

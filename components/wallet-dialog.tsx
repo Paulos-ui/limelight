@@ -22,9 +22,12 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
   const open = useCallback(() => {
     clearProblem();
     setOpened(true);
-    dialog.current?.showModal();
   }, [clearProblem]);
   const close = () => dialog.current?.close();
+
+  useEffect(() => {
+    if (opened && !dialog.current?.open) dialog.current?.showModal();
+  }, [opened]);
 
   useEffect(() => {
     if (connected && !wasConnected.current) dialog.current?.close();
@@ -62,7 +65,8 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
         onClose={() => setOpened(false)}
         onClick={(e) => e.target === e.currentTarget && close()}
       >
-        <div>
+        {/* Wallets are only known in the browser, so nothing here is drawn on the server. */}
+        {opened && <div>
           <h2 id="wallet-title">{connected ? "Your wallet" : "Connect a wallet"}</h2>
           {connected && publicKey ? (
             <>
@@ -101,7 +105,7 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
           )}
           <p className="wallet-problem" role="alert">{problem}</p>
           <button type="button" className="quiet" onClick={close}>Close</button>
-        </div>
+        </div>}
       </dialog>
     </OpenDialog.Provider>
   );

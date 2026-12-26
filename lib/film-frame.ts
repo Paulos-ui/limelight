@@ -53,6 +53,8 @@ function decayField(canvas: HTMLCanvasElement, seed: number): DecayField {
 }
 
 export type Crop = { x: number; y: number; width: number; height: number };
+/** Trims the scan's soft edges. The stills are 576 by 432. */
+export const CROP: Crop = { x: 8, y: 6, width: 560, height: 420 };
 
 /** Draws one film frame from its photograph, with `damage` from 1 (rotten) to 0 (restored). */
 export function drawFrame(

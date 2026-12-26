@@ -29,8 +29,8 @@ function readRecord<T>(name: string): T | null {
 }
 
 /** Null until `npm run launch:devnet` has recorded a real launch. */
-export function readLaunch(): Launch | null {
-  return readRecord<Launch>("launch.json");
+export function readLaunch(record = "launch.json"): Launch | null {
+  return readRecord<Launch>(record);
 }
 
 /** Null until `npm run rescue:devnet` has finished every step. */

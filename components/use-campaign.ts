@@ -10,13 +10,13 @@ export type CampaignView = {
 
 const REFRESH_MS = 12_000;
 
-export function useCampaign(): CampaignView {
+export function useCampaign(film?: string): CampaignView {
   const [data, setData] = useState<CampaignState | null>(null);
   const [problem, setProblem] = useState<CampaignView["problem"]>(null);
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch("/api/campaign", { cache: "no-store" });
+      const response = await fetch(film ? `/api/campaign?film=${film}` : "/api/campaign", { cache: "no-store" });
       const body = await response.json();
       if (response.ok) {
         setData(body as CampaignState);
@@ -25,7 +25,7 @@ export function useCampaign(): CampaignView {
     } catch {
       setProblem("devnet-unavailable");
     }
-  }, []);
+  }, [film]);
 
   useEffect(() => {
     void refresh();

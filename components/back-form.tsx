@@ -20,13 +20,14 @@ type Status =
   | { step: "failed"; message: string };
 
 type Props = {
+  symbol: string;
   data: CampaignState | null;
   name: string;
   onName: (name: string) => void;
   onTraded: () => Promise<void>;
 };
 
-export function BackForm({ data, name, onName, onTraded }: Props) {
+export function BackForm({ symbol, data, name, onName, onTraded }: Props) {
   const { connection } = useConnection();
   const { connected, connecting, publicKey, sendTransaction } = useWallet();
   const openWallets = useWalletDialog();
@@ -78,7 +79,7 @@ export function BackForm({ data, name, onName, onTraded }: Props) {
         signature,
         message:
           side === "buy"
-            ? `Done. You received about ${received} ${CAMPAIGN.tokenSymbol}.`
+            ? `Done. You received about ${received} ${symbol}.`
             : `Sold. About ${received} SOL went back to your wallet.`,
       });
       await Promise.all([onTraded(), readHolding()]);
@@ -133,7 +134,7 @@ export function BackForm({ data, name, onName, onTraded }: Props) {
 
       {connected && holding && Number(holding) > 0 && !complete && (
         <p className="holding">
-          You hold {Number(holding).toLocaleString("en", { maximumFractionDigits: 0 })} {CAMPAIGN.tokenSymbol}.{" "}
+          You hold {Number(holding).toLocaleString("en", { maximumFractionDigits: 0 })} {symbol}.{" "}
           <button type="button" className="quiet" disabled={working} onClick={() => void trade("sell", holding)}>
             Sell them all back
           </button>
