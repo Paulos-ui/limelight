@@ -1,0 +1,35 @@
+# Decisions
+
+## Idea
+Fans fund the restoration of old films. Each film is one Meteora DBC launch, and the curve's progress clears the damage on screen.
+
+## What I learned from earlier Meteora winners
+BubbleStocks, Gabox, Juno and Continuity were easier to follow when the idea fitted in one sentence and DBC did the main job. Logins and empty numbers got in the way. Limelight opens on the film, needs no login to look around, and shows only values read from the chain.
+
+## Identity
+- Logo: The Beam. The letters grow like light from a projector.
+- Style: The Light Table. Amber comes from the tints used on silent film prints. Young Serif and Schibsted Grotesk.
+
+## Film
+The Evidence of the Film (Thanhouser, 1913). Wikimedia Commons lists copies as public domain. It is already preserved, so the campaign is labelled a sample.
+
+## Launch terms
+- Target 1 devnet SOL, small enough for testers to reach the end.
+- 80% migration fee to the restoration wallet. The rest is liquidity, permanently locked after migration.
+- 1% trading fee in SOL. Names travel in the purchase transaction as a memo.
+- The creator keeps metadata rights so the token can point at the live site after deployment.
+
+## Credits
+Anyone can attach a memo to a transaction that mentions the pool. The site only shows a name when the payer's balance of the film token went up in that same transaction.
+
+## Known limits
+- No automatic refund if the target is missed.
+- One test wallet receives the restoration money.
+- No archive partner yet.
+
+## 26 December 2026
+- Launched on devnet. Addresses are in `data/launch.json`. Bought with 0.15 SOL and sold 1,000 tokens back from the test wallet; both amounts matched the quote.
+- The landing page (`/`) tells the story and never loads wallet code. The working app is at `/app`.
+- No accounts or Privy. Looking is free, and giving needs only the visitor's own Solana wallet.
+- SOL stays as the currency. Meteora is the exchange, and most Solana wallets already hold SOL.
+- The footer is the last strip of the reel, with one group of links per frame.
