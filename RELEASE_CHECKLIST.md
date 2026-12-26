@@ -8,8 +8,8 @@
 - [x] No keys, `.env` files or wallet files in git
 
 ## After deploying
-- [ ] Live site opens signed out
-- [ ] `/api/campaign` returns the live pool
+- [x] Live site opens signed out
+- [x] `/api/campaign` returns the live pool
 - [ ] Buy with a real wallet app on devnet
 - [ ] Check the page with reduced motion turned on
 - [ ] Point the token metadata at the live site
