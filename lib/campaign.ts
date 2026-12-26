@@ -14,6 +14,16 @@ export const CAMPAIGN = {
   tradingFeeBps: 100,
 } as const;
 
+/** The film I took all the way to its target, so the end of a rescue can be seen. */
+export const RESCUE = {
+  film: "Frankenstein",
+  year: 1910,
+  studio: "Edison Studios",
+  tokenName: "Limelight Frankenstein 1910",
+  tokenSymbol: "REEL2",
+  targetSol: 0.25,
+} as const;
+
 export const CLUSTER = "devnet" as const;
 
 export function explorer(kind: "tx" | "address", id: string): string {

@@ -36,3 +36,6 @@ Anyone can attach a memo to a transaction that mentions the pool. The site only 
 - Connect wallet sits in the app header on every app page. One dialog handles connecting, switching, the devnet balance and disconnecting.
 - Profiles are read from the wallet's own trades on Solana, so there is no database or sign-up. A profile has a public link at `/app/backer/<address>`.
 - Anyone can drag a slider to preview the whole rescue without a wallet. It is labelled a preview, and shows the real progress beside it.
+- Finished one rescue on devnet so the ending can be seen: Frankenstein (Edison Studios, 1910). Raised 0.25 SOL, 0.2 SOL paid out, and all remaining liquidity permanently locked. Addresses and transactions are in `data/rescue.json`. I filled it from the test wallet, and the page says so.
+- A finished film opens at `/app/premiere`. The film streams from Wikimedia Commons, so the repo holds no video. It plays without sound, because later scores may have their own rights.
+- The end credits read backers' names from the finished pool, with the same check as the live film.

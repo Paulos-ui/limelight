@@ -10,6 +10,7 @@
 ## After deploying
 - [x] Live site opens signed out
 - [x] `/api/campaign` returns the live pool
+- [x] One film taken to its target, paid out and permanently locked on devnet
 - [ ] Buy with a real wallet app on devnet
 - [ ] Check the page with reduced motion turned on
 - [ ] Point the token metadata at the live site

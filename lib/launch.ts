@@ -12,8 +12,29 @@ export type Launch = {
   launchedAt: string;
 };
 
+/** A launch that reached its target, with the transaction that proves each step. */
+export type Rescue = Launch & {
+  fundedSignature: string;
+  raisedSol: number;
+  payoutSignature: string;
+  paidSol: number;
+  migrationSignature: string;
+  permanentPool: string;
+  finishedAt: string;
+};
+
+function readRecord<T>(name: string): T | null {
+  const file = path.join(process.cwd(), "data", name);
+  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as T) : null;
+}
+
 /** Null until `npm run launch:devnet` has recorded a real launch. */
 export function readLaunch(): Launch | null {
-  const file = path.join(process.cwd(), "data", "launch.json");
-  return fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as Launch) : null;
+  return readRecord<Launch>("launch.json");
+}
+
+/** Null until `npm run rescue:devnet` has finished every step. */
+export function readRescue(): Rescue | null {
+  const rescue = readRecord<Rescue>("rescue.json");
+  return rescue?.finishedAt ? rescue : null;
 }

@@ -13,7 +13,7 @@ const MAX_CREDITS = 40;
 /** Confirmed transactions never change, so each one is checked once per server instance. */
 const checked = new Map<string, boolean>();
 
-async function readCredits(pool: PublicKey, mint: string): Promise<Credit[]> {
+export async function readCredits(pool: PublicKey, mint: string): Promise<Credit[]> {
   const signatures = await connection.getSignaturesForAddress(pool, { limit: 200 });
   const named = signatures
     .filter((s) => !s.err)

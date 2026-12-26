@@ -5,6 +5,7 @@ import { WalletButton } from "./wallet-button";
 
 const LINKS = [
   { href: "/app", label: "The film" },
+  { href: "/app/premiere", label: "Premiere" },
   { href: "/app/profile", label: "Profile" },
 ];
 

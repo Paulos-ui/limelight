@@ -9,6 +9,7 @@ export function SiteFooter() {
         <nav aria-label="Limelight">
           <h2>Limelight</h2>
           <Link href="/app">Open the app</Link>
+          <Link href="/app/premiere">The premiere</Link>
           <Link href="/#how">How it works</Link>
           <Link href="/about">About and limits</Link>
         </nav>

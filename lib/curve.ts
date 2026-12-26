@@ -15,7 +15,7 @@ import {
 import { CAMPAIGN } from "./campaign";
 
 /** The DBC config for one film. The migration fee is what pays the restoration. */
-export function filmCurve() {
+export function filmCurve(targetSol: number = CAMPAIGN.targetSol) {
   return buildCurve({
     token: {
       tokenType: TokenType.SPLToken,
@@ -68,6 +68,6 @@ export function filmCurve() {
     },
     activationType: ActivationType.Timestamp,
     percentageSupplyOnMigration: 10,
-    migrationQuoteThreshold: CAMPAIGN.targetSol,
+    migrationQuoteThreshold: targetSol,
   });
 }

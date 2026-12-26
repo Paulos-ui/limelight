@@ -16,6 +16,7 @@ Each film gets its own token launch on [Meteora's Dynamic Bonding Curve](https:/
 - Sell your tokens back to the curve before it completes.
 - Watch the frames clear from the pool's real progress.
 - See backers' names, read from Solana. A name only appears if the wallet that paid received tokens in that same transaction.
+- Watch a finished rescue at its premiere: *Frankenstein* (1910), with the payout proof and backers in the end credits.
 - Open a profile for any backer: their title card, frames paid for and every gift, read from Solana.
 - Save the title card as a picture or share it on X.
 - Preview the whole rescue with a slider, no wallet needed.
@@ -63,7 +64,7 @@ npm test
 npm run build
 ```
 
-`npm run launch:devnet -- --again` creates a new pool, replaces `data/launch.json` and pays from a throwaway wallet kept in `.keys/`, which git ignores. The launch scripts refuse any network except devnet.
+`npm run launch:devnet -- --again` creates a new pool, replaces `data/launch.json` and pays from a throwaway wallet kept in `.keys/`, which git ignores. `npm run rescue:devnet -- <name>` takes a second film from launch to payout to its permanent pool, and continues from the last finished step if it is interrupted. The scripts refuse any network except devnet.
 
 ## Deploy
 
@@ -78,6 +79,7 @@ Next.js, React, TypeScript, Tailwind CSS, Meteora's DBC SDK and Solana web3.js.
 - No archive has partnered with Limelight yet.
 - There is no automatic refund if a film misses its target. Backers can sell back to the curve, possibly at a loss.
 - One test wallet receives the restoration money. A real campaign needs a shared wallet and an archive behind it.
+- I filled the finished rescue myself with test SOL, and its restoration wallet is my own test wallet.
 - Meteora's automatic migration runs on mainnet only, so on devnet I have to run that step by hand.
 - Names are public and permanent on Solana.
 - The code has not been audited.
@@ -85,5 +87,6 @@ Next.js, React, TypeScript, Tailwind CSS, Meteora's DBC SDK and Solana web3.js.
 ## Credits
 
 - Film: [*The Evidence of the Film*](https://en.wikipedia.org/wiki/The_Evidence_of_the_Film), Thanhouser Company, 1913. Public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Evidence_of_The_Film_%281913%29.webm). The damage is drawn over clean stills; the real print does not look like that.
+- Premiere: [*Frankenstein*](https://en.wikipedia.org/wiki/Frankenstein_(1910_film)), Edison Studios, 1910. Public domain, restored by the Library of Congress and streamed from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Frankenstein_-_Edison_Mfg._Co.,_1910.webm).
 - Fonts: Young Serif and Schibsted Grotesk, both under the SIL Open Font License.
 - Made by Jayking: [GitHub](https://github.com/paulos-ui), [X](https://x.com/__Official__1).

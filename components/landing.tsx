@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { CAMPAIGN, explorer } from "@/lib/campaign";
+import { CAMPAIGN, explorer, RESCUE } from "@/lib/campaign";
 import { STILLS } from "@/lib/stills";
 import { CreditRoll } from "./credit-roll";
 import { FilmStrip } from "./film-strip";
@@ -74,6 +74,18 @@ export function Landing() {
           </li>
         </ol>
         <Link className="primary" href="/app">Save the next frame</Link>
+      </section>
+
+      <section className="finished">
+        <img src="/film/8.jpg" alt="An audience watches a film on a cinema screen." width={576} height={432} loading="lazy" />
+        <div>
+          <h2>Every rescue ends with a premiere</h2>
+          <p>
+            When a film reaches its target, the restoration is paid and the film opens for everyone to watch, with its
+            backers in the end credits. See one that made it: {RESCUE.film}, from {RESCUE.year}.
+          </p>
+          <Link className="primary" href="/app/premiere">Go to the premiere</Link>
+        </div>
       </section>
 
       <section className="story" id="film">

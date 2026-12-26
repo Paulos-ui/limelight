@@ -1,0 +1,17 @@
+{
+  "cluster": "devnet",
+  "launcher": "3LZ5nxXNjS59tqrXWRpyy7fJ5TrqrRBBaFFafVNhEffu",
+  "config": "4oAMvLojAibimzrZX1KJCfAapeBiKdVegbPP2C3JCz7v",
+  "configSignature": "3pNoNKWjCiYryQQTpWyo8kP6iKgeC8QC1UUbXnd4HhzVPP6Eyhgm48A8EiGySn16Bhst9hALkkmuSNrdZdKyCqyf",
+  "mint": "8t9g2MoCJfxJXddbZZ5AhFJX6bZUpFtP7gVZdbRPUcEJ",
+  "pool": "DSb8qTeEgsuH9SD6FARc68VUbYg4khJfBPZKJJ1ixpmG",
+  "poolSignature": "5ain2rJNqtHcgnfin343sqYsWonYfUXivXycEeSQQaHRYxgY6uB6ybJnGcMrSykGxTJYFHrsF9BVZDD1qJ3i66VX",
+  "launchedAt": "2026-12-26T21:40:00.251Z",
+  "fundedSignature": "4xh8WfifxkhW8vXenomUJ5SFHQj9MDSVh2hafWbUzgEbQKLhuAbf6HmFUdTWtcuKLziB3pQUsYVyWKhHBkodTcUs",
+  "raisedSol": 0.25,
+  "payoutSignature": "2ZPtDcpAsvGf82EBetmpP44D1AzEQD2HKSe1cEkDftQ4nYD5qy5gg5cs9GKmTLZizCuc54BKZzViwYUraEDksPKY",
+  "paidSol": 0.2,
+  "migrationSignature": "3tqGFRvM1vkxxtRFZrARYUNxCw7e5x74ritrHBMBrnmwyGDg4tQe3yHwkn7omWH2w8x9W1VQXDnkeDCHqXDjzkwz",
+  "permanentPool": "8NmZdw1vQAmfexybsTYvZ23xca5kDaDuEaaviW3BwYaP",
+  "finishedAt": "2026-12-26T21:40:28.522Z"
+}
