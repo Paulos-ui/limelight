@@ -1,5 +1,5 @@
 import { CAMPAIGN, RESCUE } from "./campaign";
-import { type Still, STILLS } from "./stills";
+import { GATES_STILLS, type Still, STILLS } from "./stills";
 
 /** Silent films were tinted by scene, so each film brings its own colours to its page. */
 export type Tint = { page: string; glow: string; deep: string; frame: string };
@@ -40,6 +40,24 @@ export const FILMS: readonly OpenFilm[] = [
     history: "https://en.wikipedia.org/wiki/The_Evidence_of_the_Film",
     stills: STILLS,
     tint: { page: "#f3ae34", glow: "#ffd98a", deep: "#8f2f14", frame: "#ffc665" },
+  },
+  {
+    slug: "within-our-gates",
+    title: "Within Our Gates",
+    year: 1920,
+    maker: "Oscar Micheaux",
+    tokenName: "Limelight Within Our Gates",
+    tokenSymbol: "REEL3",
+    targetSol: 1,
+    record: "within-our-gates.json",
+    found: "Believed lost for decades, until a single print was found in Spain in 1979.",
+    story: [
+      "Oscar Micheaux wrote, directed and produced this drama about Black life in America under Jim Crow. It is the oldest known surviving film by an African-American director.",
+      "The one print left was in Spain, under the title La Negra, and most of its English title cards were gone. The Library of Congress translated the Spanish ones back and restored the film in 1993. One short sequence is still missing.",
+    ],
+    history: "https://en.wikipedia.org/wiki/Within_Our_Gates",
+    stills: GATES_STILLS,
+    tint: { page: "#8fb8c9", glow: "#d3e9f0", deep: "#1f4556", frame: "#a9d3e4" },
   },
 ];
 

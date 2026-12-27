@@ -8,6 +8,9 @@ import { shortAddress } from "@/lib/format";
 const OpenDialog = createContext<() => void>(() => undefined);
 export const useWalletDialog = () => useContext(OpenDialog);
 
+/** The adapter's own name means nothing to someone holding a phone. */
+const label = (name: string) => (name === "Mobile Wallet Adapter" ? "Use a wallet on this phone" : name);
+
 type Props = { children: ReactNode; problem: string; clearProblem: () => void };
 
 /** One place to connect, switch or leave a wallet. Any button in the app can open it. */
@@ -86,7 +89,7 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
                     <li key={w.adapter.name}>
                       <button type="button" disabled={connecting} onClick={() => choose(w.adapter.name)}>
                         <img src={w.adapter.icon} alt="" width={32} height={32} />
-                        {connecting && wallet?.adapter.name === w.adapter.name ? `Opening ${w.adapter.name}…` : w.adapter.name}
+                        {connecting && wallet?.adapter.name === w.adapter.name ? "Opening your wallet…" : label(w.adapter.name)}
                       </button>
                     </li>
                   ))}

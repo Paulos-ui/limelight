@@ -1,0 +1,10 @@
+{
+  "cluster": "devnet",
+  "config": "Co63exoAnBW3nkpwjo9qGVg3oP9ymmAe5ofoXySJygi7",
+  "mint": "HdzheQupJcFQR4uHKxgRmJuM1pUm3uhog7zX3tjoMcti",
+  "pool": "J8kjg9u5Kj1obozexnKoqsqsiiggaAadtu5jLaMe8XrZ",
+  "launcher": "3LZ5nxXNjS59tqrXWRpyy7fJ5TrqrRBBaFFafVNhEffu",
+  "configSignature": "2VrTiQjPbi4afCjJhyZkWsjiZWJKHpuH7P1ykjvWhvaXbFEoqYtwmnCfQYjReBB9EMepyvzs1QuND7oGzEQtaJd2",
+  "poolSignature": "H3DP1TjNje4S63awGPUUS14TQ3T166ZjeDfuNvKFi2afuZuKNvZmanCjr6gxLSwNzF9Z4iForoL4byNhKJXpKYg",
+  "launchedAt": "2026-12-26T23:16:48.221Z"
+}

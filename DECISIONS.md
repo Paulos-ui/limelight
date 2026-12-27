@@ -42,3 +42,4 @@ Anyone can attach a memo to a transaction that mentions the pool. The site only 
 - The app opens on a shelf of films. Each open film has its own launch record, stills, story and colours in `lib/films.ts`, because silent films were tinted scene by scene.
 - Profiles cover every film, including the finished one.
 - The wallet window is drawn only when opened. Phones know about wallets the server can't, and drawing it early caused a page error there.
+- Added Within Our Gates (Oscar Micheaux, 1920). I used the Library of Congress copy because its rights are clear, and left out The Cook (1918) because the available copy comes from a recent commercial restoration. The stills avoid scenes that humiliate or frighten its Black characters.

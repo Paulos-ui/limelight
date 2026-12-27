@@ -42,7 +42,7 @@ export default function About() {
         if its wallet really received tokens.
       </p>
 
-      <h2>The film</h2>
+      <h2>The first film</h2>
       <p>
         <a href="https://en.wikipedia.org/wiki/The_Evidence_of_the_Film">{CAMPAIGN.film}</a> was made in {CAMPAIGN.year} by
         the {CAMPAIGN.studio}. Its only known copy was found in 1999 on the floor of a projection booth in Superior,
@@ -53,7 +53,7 @@ export default function About() {
 
       <h2>Limits</h2>
       <ul>
-        <li>This is a sample campaign on devnet. No archive has partnered with Limelight yet.</li>
+        <li>These are sample campaigns on devnet, for films that are already safe. No archive has partnered with Limelight yet.</li>
         <li>There is no automatic refund if a film misses its target. Backers can sell to the curve, possibly at a loss.</li>
         <li>The restoration wallet is currently a single test wallet. A real campaign needs a shared wallet and an archive behind it.</li>
         <li>Names are public and permanent on Solana.</li>

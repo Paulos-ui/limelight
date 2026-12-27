@@ -8,10 +8,11 @@ About 75% of silent-era films are lost. Many of the survivors sit on nitrate sto
 
 Each film gets its own token launch on [Meteora's Dynamic Bonding Curve](https://docs.meteora.ag/developer-guides/dbc). As the curve fills, the damage clears from eight frames of the film. When you give, your name goes into the credits in the same transaction.
 
-> This is a sample campaign on Solana **devnet**. It uses free test SOL. The film, *The Evidence of the Film* (1913), is already preserved and is not asking for money.
+> This is a sample campaign on Solana **devnet**. It uses free test SOL. The films are already preserved and are not asking for money.
 
 ## What works
 
+- Pick a film from the shelf. Each one has its own launch, story and colours.
 - Give devnet SOL from your own Solana wallet. There is no account to create.
 - Sell your tokens back to the curve before it completes.
 - Watch the frames clear from the pool's real progress.
@@ -32,7 +33,7 @@ Each film gets its own token launch on [Meteora's Dynamic Bonding Curve](https:/
 | Trading fee | 1%, paid in SOL |
 | Names | A Solana memo inside the purchase transaction |
 
-The live devnet addresses are in [`data/launch.json`](data/launch.json). Here is [the pool on Solana Explorer](https://explorer.solana.com/address/FSvqWms4byzWPEv1jZzqRTBdfb8aVY8GVthghSrEnpqe?cluster=devnet).
+The live devnet addresses are in [`data/`](data). Here is [the pool on Solana Explorer](https://explorer.solana.com/address/FSvqWms4byzWPEv1jZzqRTBdfb8aVY8GVthghSrEnpqe?cluster=devnet).
 
 ## Try it
 
@@ -64,7 +65,7 @@ npm test
 npm run build
 ```
 
-`npm run launch:devnet -- --again` creates a new pool, replaces `data/launch.json` and pays from a throwaway wallet kept in `.keys/`, which git ignores. `npm run rescue:devnet -- <name>` takes a second film from launch to payout to its permanent pool, and continues from the last finished step if it is interrupted. The scripts refuse any network except devnet.
+`npm run launch:devnet -- <film>` launches a film listed in `lib/films.ts`, records it in `data/` and pays from a throwaway wallet kept in `.keys/`, which git ignores. `npm run rescue:devnet -- <name>` takes a second film from launch to payout to its permanent pool, and continues from the last finished step if it is interrupted. The scripts refuse any network except devnet.
 
 ## Deploy
 
@@ -87,6 +88,7 @@ Next.js, React, TypeScript, Tailwind CSS, Meteora's DBC SDK and Solana web3.js.
 ## Credits
 
 - Film: [*The Evidence of the Film*](https://en.wikipedia.org/wiki/The_Evidence_of_the_Film), Thanhouser Company, 1913. Public domain, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:The_Evidence_of_The_Film_%281913%29.webm). The damage is drawn over clean stills; the real print does not look like that.
+- Film: [*Within Our Gates*](https://en.wikipedia.org/wiki/Within_Our_Gates), Oscar Micheaux, 1920. Public domain, restored by the Library of Congress, from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Within_Our_Gates_HQ.webm).
 - Premiere: [*Frankenstein*](https://en.wikipedia.org/wiki/Frankenstein_(1910_film)), Edison Studios, 1910. Public domain, restored by the Library of Congress and streamed from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Frankenstein_-_Edison_Mfg._Co.,_1910.webm).
 - Fonts: Young Serif and Schibsted Grotesk, both under the SIL Open Font License.
 - Made by Jayking: [GitHub](https://github.com/paulos-ui), [X](https://x.com/__Official__1).

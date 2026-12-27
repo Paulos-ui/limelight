@@ -2,11 +2,15 @@ import { deriveDbcPoolAddress, DynamicBondingCurveClient } from "@meteora-ag/dyn
 import { NATIVE_MINT } from "@solana/spl-token";
 import { Keypair, sendAndConfirmTransaction } from "@solana/web3.js";
 import fs from "node:fs";
-import { CAMPAIGN, explorer } from "../lib/campaign";
+import { explorer } from "../lib/campaign";
 import { filmCurve } from "../lib/curve";
+import { FILMS, findFilm } from "../lib/films";
 import { balance, devnetConnection, devnetWallet } from "./wallet";
 
-const OUTPUT = "data/launch.json";
+/** Launches one film from `lib/films.ts`: `npx tsx scripts/launch.ts within-our-gates`. */
+const film = findFilm(process.argv[2]);
+if (!film) throw new Error(`Name a film: ${FILMS.map(({ slug }) => slug).join(", ")}`);
+const OUTPUT = `data/${film.record}`;
 if (fs.existsSync(OUTPUT) && !process.argv.includes("--again")) {
   throw new Error(`${OUTPUT} already records a launch. Pass --again to replace it.`);
 }
@@ -26,7 +30,7 @@ const configTx = await client.partner.createConfig2({
   leftoverReceiver: wallet.publicKey,
   payer: wallet.publicKey,
   quoteMint: NATIVE_MINT,
-  ...filmCurve(),
+  ...filmCurve(film.targetSol),
 });
 const configSignature = await sendAndConfirmTransaction(connection, configTx, [wallet, config]);
 console.log("Config created", explorer("tx", configSignature));
@@ -34,8 +38,8 @@ console.log("Config created", explorer("tx", configSignature));
 const poolTx = await client.creator.createPool({
   baseMint: mint.publicKey,
   config: config.publicKey,
-  name: CAMPAIGN.tokenName,
-  symbol: CAMPAIGN.tokenSymbol,
+  name: film.tokenName,
+  symbol: film.tokenSymbol,
   uri: "",
   payer: wallet.publicKey,
   poolCreator: wallet.publicKey,
