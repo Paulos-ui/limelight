@@ -1,4 +1,5 @@
 import { CAMPAIGN, RESCUE } from "./campaign";
+import { type Clip, CLIPS } from "./clips";
 import { GATES_STILLS, type Still, STILLS, TEST_STILLS } from "./stills";
 
 /** Silent films were tinted by scene, so each film brings its own colours to its page. */
@@ -19,6 +20,7 @@ export type OpenFilm = {
   story: string[];
   history: string;
   stills: readonly Still[];
+  clip?: Clip;
   tint: Tint;
   /** SOL amounts offered in the form. */
   amounts: readonly string[];
@@ -45,6 +47,7 @@ export const FILMS: readonly OpenFilm[] = [
     ],
     history: "https://en.wikipedia.org/wiki/The_Evidence_of_the_Film",
     stills: STILLS,
+    clip: CLIPS.evidence,
     tint: { page: "#f3ae34", glow: "#ffd98a", deep: "#8f2f14", frame: "#ffc665" },
     amounts: FILM_AMOUNTS,
   },
@@ -64,6 +67,7 @@ export const FILMS: readonly OpenFilm[] = [
     ],
     history: "https://en.wikipedia.org/wiki/Within_Our_Gates",
     stills: GATES_STILLS,
+    clip: CLIPS.gates,
     tint: { page: "#8fb8c9", glow: "#d3e9f0", deep: "#1f4556", frame: "#a9d3e4" },
     amounts: FILM_AMOUNTS,
   },

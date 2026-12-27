@@ -9,8 +9,12 @@ import { waitForConfirmation } from "@/lib/confirm";
 import { friendlyError } from "@/lib/errors";
 import { buildTrade, quoteTrade, toUnits } from "@/lib/trade";
 import type { CampaignState } from "@/lib/types";
+import { frameLabel, framesWorth } from "@/lib/format";
+import { FRAME_COUNT } from "@/lib/frames";
 import Link from "next/link";
+import { FundingBar } from "./funding-bar";
 import { useClusterConnection } from "./use-cluster-connection";
+import type { CampaignView } from "./use-campaign";
 import { useWalletDialog } from "./wallet-dialog";
 
 type Status =
@@ -20,7 +24,9 @@ type Status =
   | { step: "failed"; message: string };
 
 type Props = {
+  problem: CampaignView["problem"];
   symbol: string;
+  title: string;
   amounts: readonly string[];
   experiment: boolean;
   data: CampaignState | null;
@@ -29,7 +35,7 @@ type Props = {
   onTraded: () => Promise<void>;
 };
 
-export function BackForm({ symbol, amounts, experiment, data, name, onName, onTraded }: Props) {
+export function PayBox({ symbol, title, problem, amounts, experiment, data, name, onName, onTraded }: Props) {
   const cluster = data?.cluster ?? "devnet";
   const real = cluster === "mainnet";
   const connection = useClusterConnection(cluster);
@@ -39,6 +45,7 @@ export function BackForm({ symbol, amounts, experiment, data, name, onName, onTr
   const [agreed, setAgreed] = useState(false);
   const [holding, setHolding] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ step: "idle" });
+  const [estimate, setEstimate] = useState<number | null>(null);
   const working = status.step === "working";
   const complete = data?.complete ?? false;
 
@@ -56,12 +63,26 @@ export function BackForm({ symbol, amounts, experiment, data, name, onName, onTr
     void readHolding();
   }, [readHolding]);
 
+  useEffect(() => {
+    setEstimate(null);
+    const units = toUnits(amount, 9);
+    if (!data || data.complete || !units) return;
+    let active = true;
+    quoteTrade(connection, new PublicKey(data.pool), "buy", units).then(
+      (quote) => active && setEstimate(quote.expectedOut),
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [amount, connection, data?.pool, data?.raisedSol, data?.complete]);
+
   async function trade(side: "buy" | "sell", text: string) {
     if (!publicKey || !data || working) return;
     const units = toUnits(text, side === "buy" ? 9 : CAMPAIGN.decimals);
     if (!units) return setStatus({ step: "failed", message: "Enter an amount above zero, for example 0.05." });
     try {
-      setStatus({ step: "working", message: "Getting the price from Meteora…" });
+      setStatus({ step: "working", message: "Preparing your payment…" });
       const pool = new PublicKey(data.pool);
       const quote = await quoteTrade(connection, pool, side, units);
       const tx = await buildTrade(connection, pool, publicKey, quote, name);
@@ -74,7 +95,7 @@ export function BackForm({ symbol, amounts, experiment, data, name, onName, onTr
 
       setStatus({ step: "working", message: "Approve it in your wallet…" });
       const signature = await sendTransaction(tx, connection);
-      setStatus({ step: "working", message: "Waiting for Solana to confirm…" });
+      setStatus({ step: "working", message: "Confirming your payment…" });
       await waitForConfirmation(connection, signature, latest.lastValidBlockHeight);
 
       const received = quote.expectedOut.toLocaleString("en", { maximumFractionDigits: side === "buy" ? 0 : 4 });
@@ -83,7 +104,7 @@ export function BackForm({ symbol, amounts, experiment, data, name, onName, onTr
         signature,
         message:
           side === "buy"
-            ? `Done. You received about ${received} ${symbol}.`
+            ? `Thank you. Your payment went through and you received about ${received} supporter tokens.`
             : `Sold. About ${received} SOL went back to your wallet.`,
       });
       await Promise.all([onTraded(), readHolding()]);
@@ -97,32 +118,33 @@ export function BackForm({ symbol, amounts, experiment, data, name, onName, onTr
     void trade("buy", amount);
   }
 
+  const frames = framesWorth(Number(amount) * 0.99, data?.targetSol ?? 0, FRAME_COUNT);
   return (
-    <form className="back" onSubmit={submit}>
-      <label htmlFor="credit-name">Name for the credits</label>
-      <input
-        id="credit-name"
-        value={name}
-        onChange={(e) => onName(e.target.value)}
-        maxLength={NAME_LIMIT}
-        autoComplete="name"
-        aria-describedby="credit-help"
-      />
-      <p id="credit-help" className="help">
-        Optional. It is written on Solana in public and can&apos;t be deleted, so a nickname is fine.
-      </p>
+    <form className="pay" id="pay" onSubmit={submit}>
+      <h2>{experiment ? "Run the test" : `Help save ${title}`}</h2>
+      <FundingBar data={data} problem={problem} />
 
       <fieldset disabled={complete}>
-        <legend>{real ? "Real SOL to spend" : "Devnet SOL to give"}</legend>
+        <legend>Choose an amount</legend>
         <div className="amounts">
           {amounts.map((value) => (
             <label key={value}>
               <input type="radio" name="amount" value={value} checked={amount === value} onChange={() => setAmount(value)} />
-              <span>{value}</span>
+              <span>{value} SOL</span>
             </label>
           ))}
         </div>
       </fieldset>
+
+      <label htmlFor="credit-name">Name for the credits (optional)</label>
+      <input id="credit-name" value={name} onChange={(e) => onName(e.target.value)} maxLength={NAME_LIMIT} autoComplete="name" aria-describedby="credit-help" />
+      <p id="credit-help" className="help">Anyone can see it and it can&apos;t be removed later, so a nickname is fine.</p>
+
+      <dl className="summary">
+        <div><dt>You pay</dt><dd>{amount} {real ? "SOL" : "test SOL"}</dd></div>
+        {!experiment && <div><dt>This covers</dt><dd>{frames > 0 ? frameLabel(frames) : "Working it out"}</dd></div>}
+        <div><dt>You receive</dt><dd>{estimate === null ? "Supporter tokens" : `About ${estimate.toLocaleString("en", { maximumFractionDigits: 0 })} supporter tokens`}</dd></div>
+      </dl>
 
       {real && (
         <label className="agree">
@@ -131,36 +153,42 @@ export function BackForm({ symbol, amounts, experiment, data, name, onName, onTr
         </label>
       )}
 
-      <div className="wallets">
+      <div className="pay-action">
         {connected ? (
           <button type="submit" className="primary" disabled={!data || working || complete || (real && !agreed)}>
-            {complete ? "The target is met" : experiment ? `Buy with ${amount} SOL` : `Give ${amount} SOL`}
+            {complete ? "The target is met" : working ? "Please wait…" : `Pay ${amount} ${real ? "SOL" : "test SOL"}`}
           </button>
         ) : (
           <button type="button" className="primary" onClick={() => openWallets(cluster)}>
-            {connecting ? "Connecting…" : experiment ? "Connect wallet" : "Connect wallet to give"}
+            {connecting ? "Opening your wallet…" : "Continue to pay"}
           </button>
         )}
       </div>
 
-      {connected && holding && Number(holding) > 0 && !complete && (
-        <p className="holding">
-          You hold {Number(holding).toLocaleString("en", { maximumFractionDigits: 0 })} {symbol}.{" "}
-          <button type="button" className="quiet" disabled={working} onClick={() => void trade("sell", holding)}>
-            Sell them all back
-          </button>
-        </p>
-      )}
-
       <p className={`status ${status.step}`} role="status">
         {status.step !== "idle" && status.message}{" "}
-        {status.step === "done" && (
-          <a href={explorer("tx", status.signature, cluster)} target="_blank" rel="noreferrer">
-            See the transaction
-          </a>
-        )}{" "}
+        {status.step === "done" && <a href={explorer("tx", status.signature, cluster)} target="_blank" rel="noreferrer">See your receipt</a>}{" "}
         {status.step === "done" && <Link href="/app/profile">See your profile</Link>}
       </p>
+
+      {connected && holding && Number(holding) > 0 && !complete && (
+        <p className="holding">
+          You hold {Number(holding).toLocaleString("en", { maximumFractionDigits: 0 })} supporter tokens ({symbol}).{" "}
+          <button type="button" className="quiet" disabled={working} onClick={() => void trade("sell", holding)}>Sell them back</button>
+        </p>
+      )}
+      <p className="small">
+        {real ? "This uses real money." : "This is a test version. You pay with free test money, so it costs you nothing."} Supporter
+        tokens are a thank-you, not an investment, and may be worth nothing.
+      </p>
+      <details className="small">
+        <summary>How do I pay?</summary>
+        <p>
+          You pay from a Solana wallet, an app such as Phantom or Solflare that holds your money. It shows you the amount
+          first, and nothing leaves it until you approve.{" "}
+          {!real && <>Set the wallet to its test network, called devnet, and get free test SOL at <a href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>.</>}
+        </p>
+      </details>
     </form>
   );
 }

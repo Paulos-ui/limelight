@@ -56,6 +56,7 @@ Then open http://localhost:3000. The settings are optional; copy `.env.example` 
 |---|---|
 | `RPC_URL` | Devnet endpoint for the server |
 | `NEXT_PUBLIC_RPC_URL` | Devnet endpoint for the browser. Anyone can read it |
+| `MAINNET_RPC_URL` | Mainnet endpoint for the experiment. Used only by the server |
 
 Without them, the site uses the public devnet endpoint, which is rate limited.
 

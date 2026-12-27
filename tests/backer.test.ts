@@ -1,6 +1,6 @@
 import type { ParsedTransactionWithMeta } from "@solana/web3.js";
 import { describe, expect, it } from "vitest";
-import { framesWorth, shortAddress } from "@/lib/format";
+import { frameLabel, framesWorth, shortAddress } from "@/lib/format";
 import { readTrade } from "@/lib/verify";
 
 const SOL = "So11111111111111111111111111111111111111112";
@@ -34,6 +34,9 @@ describe("profile numbers", () => {
     expect(framesWorth(0.1499, 1, 8)).toBe(1.1);
     expect(framesWorth(-0.2, 1, 8)).toBe(0);
     expect(framesWorth(5, 1, 8)).toBe(8);
+  });
+  it("says how much of the film an amount covers", () => {
+    expect([0.3, 1, 1.9].map(frameLabel)).toEqual(["about 0.3 of a frame", "about 1 frame", "about 1.9 frames"]);
   });
   it("shortens an address", () => expect(shortAddress("3LZ5nxXNjS59tqrXWRpyy7fJ5TrqrRBBaFFafVNhEffu")).toBe("3LZ5…Effu"));
 });

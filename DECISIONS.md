@@ -43,3 +43,9 @@ Anyone can attach a memo to a transaction that mentions the pool. The site only 
 - Profiles cover every film, including the finished one.
 - The wallet window is drawn only when opened. Phones know about wallets the server can't, and drawing it early caused a page error there.
 - Added Within Our Gates (Oscar Micheaux, 1920). I used the Library of Congress copy because its rights are clear, and left out The Cook (1918) because the available copy comes from a recent commercial restoration. The stills avoid scenes that humiliate or frighten its Black characters.
+
+## 27 December 2026
+- Rewrote the site in plain words. Visitors see "funded", "pay" and "receipt"; Solana and Meteora details sit in a closed section on each film page and on the About page.
+- Added short clips cut from the public domain films, with the damage laid over them. They pause off screen and stay still for people who ask for reduced motion.
+- Every page says that payments use free test money.
+- Wrote The Test Reel, a 0.1 SOL mainnet experiment that pays nobody and locks what it raises. It stays hidden until it is launched. The launch page works only on my own machine, and my wallet signs each step.

@@ -74,13 +74,13 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
       >
         {/* Wallets are only known in the browser, so nothing here is drawn on the server. */}
         {opened && <div>
-          <h2 id="wallet-title">{connected ? "Your wallet" : "Connect a wallet"}</h2>
+          <h2 id="wallet-title">{connected ? "Your wallet" : "Choose how to pay"}</h2>
           {connected && publicKey ? (
             <>
               <p className="wallet-address">{publicKey.toBase58()}</p>
-              <p>{balance === null ? "Reading your balance…" : `${balance.toLocaleString("en", { maximumFractionDigits: 3 })} ${cluster === "devnet" ? "devnet " : ""}SOL`}</p>
+              <p>{balance === null ? "Reading your balance…" : `${balance.toLocaleString("en", { maximumFractionDigits: 3 })} ${cluster === "devnet" ? "test " : ""}SOL`}</p>
               {cluster === "devnet" && balance !== null && balance < 0.06 && (
-                <p>That is too little to give. Get free test SOL at <a href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>.</p>
+                <p>That is too little to pay. Get free test SOL at <a href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>.</p>
               )}
               <Link className="primary" href="/app/profile" onClick={close}>See your profile</Link>
               <button type="button" className="quiet" onClick={() => void disconnect()}>Disconnect {shortAddress(publicKey.toBase58())}</button>
@@ -100,7 +100,7 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
                 </ul>
               ) : (
                 <>
-                  <p>This browser has no Solana wallet. Install one, then reload this page.</p>
+                  <p>You pay from a wallet app that holds your money. This browser doesn&apos;t have one yet. Install one of these, then reload this page.</p>
                   <ul className="wallet-list">
                     <li><a href="https://phantom.com/download" target="_blank" rel="noreferrer">Get Phantom</a></li>
                     <li><a href="https://solflare.com/download" target="_blank" rel="noreferrer">Get Solflare</a></li>
@@ -108,8 +108,8 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
                 </>
               )}
               <p>
-                {cluster === "devnet" ? "Switch the wallet to devnet first." : "This uses real SOL on Solana's main network."} Limelight
-                can&apos;t move anything until you approve it in the wallet.
+                {cluster === "devnet" ? "This is a test version, so set the wallet to its test network (devnet) first." : "This uses real money (SOL)."}{" "}
+                Nothing leaves your wallet until you approve it there.
               </p>
             </>
           )}

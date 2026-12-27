@@ -14,7 +14,7 @@ export function CreditRoll({ data, heading = "Restored with the help of" }: { da
           ))}
         </ul>
       ) : (
-        <p>{data ? "No names yet. Yours could open the credits." : "The credits appear once the pool has loaded."}</p>
+        <p>{data ? "No names yet. Yours could open the credits." : "The credits are loading."}</p>
       )}
     </section>
   );

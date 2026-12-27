@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CampaignApp } from "@/components/campaign-app";
 import { EXPERIMENT, FILMS, findFilm } from "@/lib/films";
+import { readLaunch } from "@/lib/launch";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -18,6 +19,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const film = findFilm((await params).slug);
-  if (!film) notFound();
+  if (!film || !readLaunch(film.record)) notFound();
   return <CampaignApp slug={film.slug} />;
 }

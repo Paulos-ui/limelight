@@ -11,10 +11,10 @@ export function OwnProfile() {
     <main id="main" className="profile">
       <h1>Your profile</h1>
       <p className="lead">
-        Connect the wallet you give with. Your profile shows your name in the credits, the frames you helped save and
-        every gift you made. It is read from Solana, so there is no account to create.
+        Connect the wallet you pay with to see your name in the credits, the frames you helped save and every payment you
+        made. There is no account to create.
       </p>
-      <button type="button" className="primary" onClick={() => open()}>{connecting ? "Connecting…" : "Connect wallet"}</button>
+      <button type="button" className="primary" onClick={() => open()}>{connecting ? "Connecting…" : "Open my profile"}</button>
     </main>
   );
 }

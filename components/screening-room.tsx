@@ -70,7 +70,7 @@ export function ScreeningRoom() {
                 {credits?.map((credit) => (
                   <a key={credit.signature} href={explorer("tx", credit.signature)} target="_blank" rel="noreferrer">{credit.name}</a>
                 ))}
-                {!credits && <b>{unread ? "Devnet is not answering, so the names can't be read" : "Reading the names"}</b>}
+                {!credits && <b>{unread ? "The names can't be loaded right now" : "Reading the names"}</b>}
               </p>
               <p>Next to be saved<b>{CAMPAIGN.film}</b></p>
             </div>

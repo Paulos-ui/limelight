@@ -82,6 +82,23 @@ export function drawFrame(
       shift, Math.floor((h * i) / bands), w, Math.ceil(h / bands),
     );
   }
+  paintDamage(ctx, canvas, damage, seed, random);
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = tint;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/** Draws only the damage, on a clear canvas, so it can lie over a moving film. */
+export function drawDamage(canvas: HTMLCanvasElement, damage: number, seed: number): void {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (damage > 0.01) paintDamage(ctx, canvas, damage, seed, mulberry(seed * 7 + 3));
+}
+
+function paintDamage(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, damage: number, seed: number, random: () => number) {
+  const { width: w, height: h } = canvas;
   ctx.fillStyle = `rgba(10,10,10,${0.3 * damage})`;
   ctx.fillRect(0, 0, w, h);
 
@@ -101,10 +118,6 @@ export function drawFrame(
     ctx.lineTo(x + (random() - 0.5) * 8, h * (0.5 + 0.5 * random()));
     ctx.stroke();
   }
-  ctx.globalCompositeOperation = "multiply";
-  ctx.fillStyle = tint;
-  ctx.fillRect(0, 0, w, h);
-  ctx.globalCompositeOperation = "source-over";
 }
 
 function paintDecay(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, damage: number, seed: number) {

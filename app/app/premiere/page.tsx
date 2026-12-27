@@ -10,15 +10,15 @@ export const metadata: Metadata = {
   description: "Watch Frankenstein (1910), the first film on Limelight to reach its target.",
 };
 
-const sol = (value: number) => `${Number(value.toFixed(3))} SOL`;
+const sol = (value: number) => `${Number(value.toFixed(3))} test SOL`;
 
 export default function Page() {
   const rescue = readRescue();
   if (!rescue) notFound();
   const steps = [
-    { title: "The target is met", figure: sol(rescue.raisedSol), text: "The curve closed and nobody could buy more.", tx: rescue.fundedSignature },
-    { title: "The restoration is paid", figure: sol(rescue.paidSol), text: `Meteora's migration fee released ${CAMPAIGN.restorationPercent}% to the restoration wallet.`, tx: rescue.payoutSignature },
-    { title: "The rest is locked", figure: "For good", text: "What was left moved to a permanent pool, so the token can still be traded and nobody can pull the money out.", tx: rescue.migrationSignature },
+    { title: "The target is met", figure: sol(rescue.raisedSol), text: "The film was fully funded, so payments closed.", tx: rescue.fundedSignature },
+    { title: "The restoration is paid", figure: sol(rescue.paidSol), text: `${CAMPAIGN.restorationPercent}% was released to pay for the restoration.`, tx: rescue.payoutSignature },
+    { title: "The rest is locked", figure: "For good", text: "What was left is locked, so supporters can still trade their tokens and nobody can take it out.", tx: rescue.migrationSignature },
   ];
   return (
     <main id="main" className="premiere">
@@ -26,8 +26,8 @@ export default function Page() {
         <div className="premiere-head">
           <h1>{RESCUE.film}</h1>
           <p>
-            {RESCUE.studio}, {RESCUE.year}. This film reached its target, so the house is open. It runs for 12 minutes,
-            and it is silent.
+            {RESCUE.studio}, {RESCUE.year}. This film was fully funded, so it is open for everyone. It is silent and runs for
+            12 minutes.
           </p>
         </div>
         <ScreeningRoom />
@@ -56,12 +56,12 @@ export default function Page() {
               <h3>{step.title}</h3>
               <b>{step.figure}</b>
               <p>{step.text}</p>
-              <a href={explorer("tx", step.tx)} target="_blank" rel="noreferrer">See it on Solana</a>
+              <a href={explorer("tx", step.tx)} target="_blank" rel="noreferrer">See the receipt</a>
             </li>
           ))}
         </ol>
         <p className="plain">
-          This is a demonstration. I filled the target myself with free test SOL, and the restoration wallet is my own
+          This is a demonstration. I paid the full target myself with free test money, and the restoration wallet is my own
           test wallet. Limelight had no part in the Library of Congress restoration.
         </p>
         <Link className="primary" href="/app">Help the next film</Link>

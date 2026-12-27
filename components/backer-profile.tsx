@@ -71,11 +71,11 @@ export function BackerProfile({ address, own = false }: { address: string; own?:
         <h1>{own ? "Your profile" : "A backer"}</h1>
         {failed ? (
           <>
-            <p className="lead" role="alert">Devnet is not answering right now.</p>
+            <p className="lead" role="alert">This profile can&apos;t be loaded right now.</p>
             <button type="button" className="primary" onClick={() => void load()}>Try again</button>
           </>
         ) : (
-          <p className="lead" role="status">Reading this wallet&apos;s gifts from Solana…</p>
+          <p className="lead" role="status">Loading this profile…</p>
         )}
       </main>
     );
@@ -86,7 +86,7 @@ export function BackerProfile({ address, own = false }: { address: string; own?:
       <main id="main" className="profile">
         <h1>{own ? "Your profile" : shortAddress(address)}</h1>
         <p className="lead">
-          {own ? "You haven't helped a film yet. Give once and your title card appears here." : "This wallet hasn't helped a film yet."}
+          {own ? "You haven't helped a film yet. Give once and your title card appears here." : "This supporter hasn't helped a film yet."}
         </p>
         <Link className="primary" href="/app">Save a frame</Link>
       </main>
@@ -108,7 +108,7 @@ export function BackerProfile({ address, own = false }: { address: string; own?:
         <span role="status">{note}</span>
       </div>
       {backer.films.map((film) => <FilmGifts key={film.title} film={film} />)}
-      <p className="wallet-line">Wallet: <a href={explorer("address", address)} target="_blank" rel="noreferrer">{address}</a></p>
+      <p className="wallet-line">Public record: <a href={explorer("address", address)} target="_blank" rel="noreferrer">{address}</a></p>
     </main>
   );
 }
@@ -119,21 +119,21 @@ function FilmGifts({ film }: { film: BackedFilm }) {
       <h2>{film.title}, {film.year}</h2>
       <dl className="totals">
         <div><dt>Frames paid for</dt><dd>{number(framesWorth(film.netSol, film.targetSol, FRAME_COUNT), 1)}</dd></div>
-        <div><dt>{film.cluster === "mainnet" ? "SOL spent" : "Devnet SOL given"}</dt><dd>{number(Math.max(0, film.netSol), 3)}</dd></div>
-        <div><dt>{film.symbol} held</dt><dd>{number(film.tokens, 0)}</dd></div>
+        <div><dt>{film.cluster === "mainnet" ? "SOL paid" : "Test SOL paid"}</dt><dd>{number(Math.max(0, film.netSol), 3)}</dd></div>
+        <div><dt>Supporter tokens</dt><dd>{number(film.tokens, 0)}</dd></div>
       </dl>
       <ul className="gifts">
         {film.trades.map((trade) => (
           <li key={trade.signature}>
-            <span>{trade.sol > 0 ? "Gave" : "Sold back for"} {number(Math.abs(trade.sol), 5)} SOL</span>
-            <span>{trade.name ? `Signed ${trade.name}` : `${number(Math.abs(trade.tokens), 0)} ${film.symbol}`}</span>
+            <span>{trade.sol > 0 ? "Paid" : "Sold back for"} {number(Math.abs(trade.sol), 5)} SOL</span>
+            <span>{trade.name ? `Signed ${trade.name}` : `${number(Math.abs(trade.tokens), 0)} tokens`}</span>
             <a href={explorer("tx", trade.signature, film.cluster)} target="_blank" rel="noreferrer">
-              {trade.time ? new Date(trade.time * 1000).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" }) : "See it on Solana"}
+              {trade.time ? new Date(trade.time * 1000).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" }) : "See the receipt"}
             </a>
           </li>
         ))}
       </ul>
-      {film.more && <p>Only the latest gifts are listed and counted here.</p>}
+      {film.more && <p>Only the latest payments are listed and counted here.</p>}
     </section>
   );
 }

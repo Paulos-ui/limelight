@@ -6,11 +6,11 @@ export function SiteHeader() {
       <Link href="/" className="home-link"><img src="/brand/icon-black.svg" alt="Limelight home" /></Link>
       <nav aria-label="Main">
         <Link href="/#how">How it works</Link>
-        <Link href="/#film">The film</Link>
-        <Link href="/#money">The money</Link>
+        <Link href="/#films">Films</Link>
+        <Link href="/#money">Where the money goes</Link>
         <Link href="/#questions">Questions</Link>
       </nav>
-      <Link href="/app" className="open">Open the app</Link>
+      <Link href="/app" className="open">Choose a film</Link>
     </header>
   );
 }
