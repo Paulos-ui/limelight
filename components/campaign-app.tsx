@@ -19,6 +19,7 @@ export function CampaignApp({ slug }: { slug: string }) {
   const progress = data?.progress ?? 0;
   const shown = preview ?? progress;
   const next = currentFrame(progress);
+  const real = data?.cluster === "mainnet";
   const colours = { "--amber": film.tint.page, "--glow": film.tint.glow, "--rust": film.tint.deep } as CSSProperties;
 
   return (
@@ -27,7 +28,7 @@ export function CampaignApp({ slug }: { slug: string }) {
         <h1>{film.title}</h1>
         <div>
           <ProgressLine data={data} problem={problem} />
-          {data && <a href={explorer("address", data.pool)} target="_blank" rel="noreferrer">See the pool on Solana</a>}
+          {data && <a href={explorer("address", data.pool, data.cluster)} target="_blank" rel="noreferrer">See the pool on Solana</a>}
         </div>
       </div>
       <FilmStrip progress={shown} stills={film.stills} tint={film.tint.frame} />
@@ -43,7 +44,7 @@ export function CampaignApp({ slug }: { slug: string }) {
           aria-valuetext={`${framesSaved(shown)} of ${FRAME_COUNT} frames clean`}
         />
         {preview === null ? (
-          <p>Drag to fund the film and watch the damage clear.</p>
+          <p>{film.experiment ? "Drag to fill the target and watch the numbers clear." : "Drag to fund the film and watch the damage clear."}</p>
         ) : (
           <p>
             <b>Preview only.</b> This is the film at {Math.round(shown * 100)}% of its target. The real one is at {Math.round(progress * 100)}%.{" "}
@@ -53,9 +54,16 @@ export function CampaignApp({ slug }: { slug: string }) {
       </div>
       <section className="can">
         <div>
-          <h2>Sign the can</h2>
-          <p>This is a sample campaign on Solana&apos;s test network. It uses free test SOL, never real money.</p>
-          <BackForm symbol={film.tokenSymbol} data={data} name={name} onName={setName} onTraded={refresh} />
+          <h2>{film.experiment ? "Run the test" : "Sign the can"}</h2>
+          {film.experiment ? (
+            <p>
+              This is an experiment, not a film. It pays for no restoration.{" "}
+              {real ? "It uses real SOL, and you could lose all of it." : "It uses free test SOL."}
+            </p>
+          ) : (
+            <p>This is a sample campaign on Solana&apos;s test network. It uses free test SOL, never real money.</p>
+          )}
+          <BackForm symbol={film.tokenSymbol} amounts={film.amounts} experiment={Boolean(film.experiment)} data={data} name={name} onName={setName} onTraded={refresh} />
         </div>
         <div className="lid" aria-hidden="true">
           <div className="label">
@@ -69,10 +77,10 @@ export function CampaignApp({ slug }: { slug: string }) {
         <h2>{film.maker}, {film.year}</h2>
         <div>
           {film.story.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          <p><a href={film.history}>Read its history</a></p>
+          <p><a href={film.history}>{film.experiment ? "What a film leader is" : "Read its history"}</a></p>
         </div>
       </section>
-      <CreditRoll data={data} />
+      <CreditRoll data={data} heading={film.experiment ? "Tested by" : undefined} />
     </main>
   );
 }

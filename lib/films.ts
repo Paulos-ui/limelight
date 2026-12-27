@@ -1,5 +1,5 @@
 import { CAMPAIGN, RESCUE } from "./campaign";
-import { GATES_STILLS, type Still, STILLS } from "./stills";
+import { GATES_STILLS, type Still, STILLS, TEST_STILLS } from "./stills";
 
 /** Silent films were tinted by scene, so each film brings its own colours to its page. */
 export type Tint = { page: string; glow: string; deep: string; frame: string };
@@ -20,7 +20,13 @@ export type OpenFilm = {
   history: string;
   stills: readonly Still[];
   tint: Tint;
+  /** SOL amounts offered in the form. */
+  amounts: readonly string[];
+  /** Set for the launch that is only an experiment, which needs different words everywhere. */
+  experiment?: { uri: string };
 };
+
+const FILM_AMOUNTS = ["0.05", "0.125", "0.25"];
 
 export const FILMS: readonly OpenFilm[] = [
   {
@@ -40,6 +46,7 @@ export const FILMS: readonly OpenFilm[] = [
     history: "https://en.wikipedia.org/wiki/The_Evidence_of_the_Film",
     stills: STILLS,
     tint: { page: "#f3ae34", glow: "#ffd98a", deep: "#8f2f14", frame: "#ffc665" },
+    amounts: FILM_AMOUNTS,
   },
   {
     slug: "within-our-gates",
@@ -58,11 +65,34 @@ export const FILMS: readonly OpenFilm[] = [
     history: "https://en.wikipedia.org/wiki/Within_Our_Gates",
     stills: GATES_STILLS,
     tint: { page: "#8fb8c9", glow: "#d3e9f0", deep: "#1f4556", frame: "#a9d3e4" },
+    amounts: FILM_AMOUNTS,
   },
 ];
+
+/** A tiny launch that saves nothing and says so. It stays hidden until its launch is recorded. */
+export const EXPERIMENT: OpenFilm = {
+  slug: "test-reel",
+  title: "The Test Reel",
+  year: 2026,
+  maker: "Limelight",
+  tokenName: "Limelight Test Reel",
+  tokenSymbol: "TESTREEL",
+  targetSol: 0.1,
+  record: "experiment.json",
+  found: "Not a film. An experiment in launching a token, and it pays for no restoration.",
+  story: [
+    "Before a film, a projectionist would run a strip of countdown numbers to check that the machine worked. This is that strip for Limelight.",
+    "It launches the way a film would, but there is no film behind it. Nothing raised here pays for a restoration, and none of it is paid out to me. If it reaches its target, everything raised is locked in the token's permanent pool.",
+  ],
+  history: "https://en.wikipedia.org/wiki/Film_leader",
+  stills: TEST_STILLS,
+  tint: { page: "#e79a84", glow: "#ffd9cc", deep: "#5a1a1a", frame: "#ffb8a3" },
+  amounts: ["0.01", "0.025", "0.05"],
+  experiment: { uri: "https://limelight-ivory.vercel.app/token/test-reel.json" },
+};
 
 export const SAVED_FILM = { slug: "frankenstein", title: RESCUE.film, year: RESCUE.year, tokenSymbol: RESCUE.tokenSymbol, targetSol: RESCUE.targetSol } as const;
 
 export function findFilm(slug: string | null | undefined): OpenFilm | null {
-  return FILMS.find((film) => film.slug === slug) ?? null;
+  return [...FILMS, EXPERIMENT].find((film) => film.slug === slug) ?? null;
 }

@@ -1,3 +1,5 @@
+import type { Cluster } from "./cluster";
+
 /** Terms of the sample campaign. The launch script writes them on chain; the site reads the results back. */
 export const CAMPAIGN = {
   film: "The Evidence of the Film",
@@ -24,8 +26,6 @@ export const RESCUE = {
   targetSol: 0.25,
 } as const;
 
-export const CLUSTER = "devnet" as const;
-
-export function explorer(kind: "tx" | "address", id: string): string {
-  return `https://explorer.solana.com/${kind}/${id}?cluster=${CLUSTER}`;
+export function explorer(kind: "tx" | "address", id: string, cluster: Cluster = "devnet"): string {
+  return `https://explorer.solana.com/${kind}/${id}${cluster === "devnet" ? "?cluster=devnet" : ""}`;
 }

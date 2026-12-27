@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Cluster } from "./cluster";
 
 export type Launch = {
-  cluster: "devnet";
+  cluster: Cluster;
   config: string;
   mint: string;
   pool: string;

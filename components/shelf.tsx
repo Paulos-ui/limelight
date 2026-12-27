@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { RESCUE } from "@/lib/campaign";
-import { FILMS, type OpenFilm } from "@/lib/films";
+import { EXPERIMENT, FILMS, type OpenFilm } from "@/lib/films";
 import { currentFrame, frameDamage } from "@/lib/frames";
 import { ProgressLine } from "./progress-line";
 import { StillFrame } from "./still-frame";
@@ -26,6 +26,7 @@ export function Shelf() {
             <Link className="primary" href="/app/premiere">Watch the film</Link>
           </div>
         </li>
+        <OpenRow film={EXPERIMENT} seed={90} />
       </ul>
     </main>
   );
@@ -33,6 +34,8 @@ export function Shelf() {
 
 function OpenRow({ film, seed }: { film: OpenFilm; seed: number }) {
   const { data, problem } = useCampaign(film.slug);
+  // The experiment only joins the shelf once it is really launched.
+  if (film.experiment && !data) return null;
   const progress = data?.progress ?? 0;
   const frame = currentFrame(progress) ?? film.stills.length - 1;
   const href = `/app/film/${film.slug}`;
@@ -44,9 +47,9 @@ function OpenRow({ film, seed }: { film: OpenFilm; seed: number }) {
       </Link>
       <div>
         <h2><Link href={href}>{film.title}</Link></h2>
-        <p>{film.maker}, {film.year}. {film.found}</p>
+        <p>{film.experiment ? film.found : `${film.maker}, ${film.year}. ${film.found}`}</p>
         <ProgressLine data={data} problem={problem} />
-        <Link className="primary" href={href}>Help save it</Link>
+        <Link className="primary" href={href}>{film.experiment ? "See the experiment" : "Help save it"}</Link>
       </div>
     </li>
   );

@@ -1,11 +1,13 @@
 "use client";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import Link from "next/link";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
+import type { Cluster } from "@/lib/cluster";
 import { shortAddress } from "@/lib/format";
+import { useClusterConnection } from "./use-cluster-connection";
 
-const OpenDialog = createContext<() => void>(() => undefined);
+const OpenDialog = createContext<(cluster?: Cluster) => void>(() => undefined);
 export const useWalletDialog = () => useContext(OpenDialog);
 
 /** The adapter's own name means nothing to someone holding a phone. */
@@ -15,15 +17,17 @@ type Props = { children: ReactNode; problem: string; clearProblem: () => void };
 
 /** One place to connect, switch or leave a wallet. Any button in the app can open it. */
 export function WalletDialog({ children, problem, clearProblem }: Props) {
-  const { connection } = useConnection();
+  const [cluster, setCluster] = useState<Cluster>("devnet");
+  const connection = useClusterConnection(cluster);
   const { wallets, wallet, select, connect, disconnect, connected, connecting, publicKey } = useWallet();
   const dialog = useRef<HTMLDialogElement>(null);
   const [balance, setBalance] = useState<number | null>(null);
   const [opened, setOpened] = useState(false);
   const wasConnected = useRef(false);
 
-  const open = useCallback(() => {
+  const open = useCallback((next: Cluster = "devnet") => {
     clearProblem();
+    setCluster(next);
     setOpened(true);
   }, [clearProblem]);
   const close = () => dialog.current?.close();
@@ -74,8 +78,8 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
           {connected && publicKey ? (
             <>
               <p className="wallet-address">{publicKey.toBase58()}</p>
-              <p>{balance === null ? "Reading your devnet balance…" : `${balance.toLocaleString("en", { maximumFractionDigits: 3 })} devnet SOL`}</p>
-              {balance !== null && balance < 0.06 && (
+              <p>{balance === null ? "Reading your balance…" : `${balance.toLocaleString("en", { maximumFractionDigits: 3 })} ${cluster === "devnet" ? "devnet " : ""}SOL`}</p>
+              {cluster === "devnet" && balance !== null && balance < 0.06 && (
                 <p>That is too little to give. Get free test SOL at <a href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>.</p>
               )}
               <Link className="primary" href="/app/profile" onClick={close}>See your profile</Link>
@@ -103,7 +107,10 @@ export function WalletDialog({ children, problem, clearProblem }: Props) {
                   </ul>
                 </>
               )}
-              <p>Switch the wallet to devnet first. Limelight can&apos;t move anything until you approve it in the wallet.</p>
+              <p>
+                {cluster === "devnet" ? "Switch the wallet to devnet first." : "This uses real SOL on Solana's main network."} Limelight
+                can&apos;t move anything until you approve it in the wallet.
+              </p>
             </>
           )}
           <p className="wallet-problem" role="alert">{problem}</p>

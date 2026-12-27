@@ -23,3 +23,9 @@ export const GATES_STILLS = [
   { src: "/film/within-our-gates/7.jpg", alt: "A woman outside a wooden house holds a small animal in her arms." },
   { src: "/film/within-our-gates/8.jpg", alt: "A woman sits under a tree, reading a small book." },
 ] as const satisfies readonly Still[];
+
+/** A projectionist's countdown, drawn for the experiment. It is not from any film. */
+export const TEST_STILLS: readonly Still[] = [8, 7, 6, 5, 4, 3, 2, 1].map((n, i) => ({
+  src: `/film/test-reel/${i + 1}.jpg`,
+  alt: `Countdown frame showing the number ${n}.`,
+}));

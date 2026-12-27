@@ -3,7 +3,7 @@ import { NATIVE_MINT } from "@solana/spl-token";
 import { Keypair, sendAndConfirmTransaction } from "@solana/web3.js";
 import fs from "node:fs";
 import { explorer } from "../lib/campaign";
-import { filmCurve } from "../lib/curve";
+import { experimentCurve, filmCurve } from "../lib/curve";
 import { FILMS, findFilm } from "../lib/films";
 import { balance, devnetConnection, devnetWallet } from "./wallet";
 
@@ -30,7 +30,7 @@ const configTx = await client.partner.createConfig2({
   leftoverReceiver: wallet.publicKey,
   payer: wallet.publicKey,
   quoteMint: NATIVE_MINT,
-  ...filmCurve(film.targetSol),
+  ...(film.experiment ? experimentCurve(film.targetSol) : filmCurve(film.targetSol)),
 });
 const configSignature = await sendAndConfirmTransaction(connection, configTx, [wallet, config]);
 console.log("Config created", explorer("tx", configSignature));
@@ -40,7 +40,7 @@ const poolTx = await client.creator.createPool({
   config: config.publicKey,
   name: film.tokenName,
   symbol: film.tokenSymbol,
-  uri: "",
+  uri: film.experiment?.uri ?? "",
   payer: wallet.publicKey,
   poolCreator: wallet.publicKey,
 });

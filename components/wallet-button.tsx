@@ -7,7 +7,7 @@ export function WalletButton() {
   const { publicKey, connecting } = useWallet();
   const open = useWalletDialog();
   return (
-    <button type="button" className="open" onClick={open} aria-haspopup="dialog">
+    <button type="button" className="open" onClick={() => open()} aria-haspopup="dialog">
       {publicKey ? shortAddress(publicKey.toBase58()) : connecting ? "Connecting…" : "Connect wallet"}
     </button>
   );

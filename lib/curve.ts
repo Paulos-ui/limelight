@@ -14,15 +14,40 @@ import {
 } from "@meteora-ag/dynamic-bonding-curve-sdk";
 import { CAMPAIGN } from "./campaign";
 
+type Terms = {
+  targetSol: number;
+  feeBps: number;
+  /** Share of the raise paid out when the target is met. */
+  payoutPercent: number;
+  /** Share of the tokens kept back for the permanent pool. */
+  poolTokensPercent: number;
+  authority: TokenAuthorityOption;
+};
+
 /** The DBC config for one film. The migration fee is what pays the restoration. */
 export function filmCurve(targetSol: number = CAMPAIGN.targetSol) {
+  return curveFor({
+    targetSol,
+    feeBps: CAMPAIGN.tradingFeeBps,
+    payoutPercent: CAMPAIGN.restorationPercent,
+    poolTokensPercent: 10,
+    // The creator keeps metadata rights so the token page can point at the live site after it is deployed.
+    authority: TokenAuthorityOption.CreatorUpdateAuthority,
+  });
+}
+
+/** The experiment pays nobody. Everything raised is locked in its permanent pool, and its token can't be changed later. */
+export function experimentCurve(targetSol: number) {
+  return curveFor({ targetSol, feeBps: 25, payoutPercent: 0, poolTokensPercent: 40, authority: TokenAuthorityOption.Immutable });
+}
+
+function curveFor({ targetSol, feeBps, payoutPercent, poolTokensPercent, authority }: Terms) {
   return buildCurve({
     token: {
       tokenType: TokenType.SPLToken,
       tokenBaseDecimal: TokenDecimal.SIX,
       tokenQuoteDecimal: TokenDecimal.NINE,
-      // The creator keeps metadata rights so the token page can point at the live site after it is deployed.
-      tokenAuthorityOption: TokenAuthorityOption.CreatorUpdateAuthority,
+      tokenAuthorityOption: authority,
       totalTokenSupply: CAMPAIGN.totalSupply,
       leftover: 0,
     },
@@ -30,8 +55,8 @@ export function filmCurve(targetSol: number = CAMPAIGN.targetSol) {
       baseFeeParams: {
         baseFeeMode: BaseFeeMode.FeeSchedulerLinear,
         feeSchedulerParam: {
-          startingFeeBps: CAMPAIGN.tradingFeeBps,
-          endingFeeBps: CAMPAIGN.tradingFeeBps,
+          startingFeeBps: feeBps,
+          endingFeeBps: feeBps,
           numberOfPeriod: 0,
           totalDuration: 0,
         },
@@ -45,11 +70,11 @@ export function filmCurve(targetSol: number = CAMPAIGN.targetSol) {
     migration: {
       migrationOption: MigrationOption.MET_DAMM_V2,
       migrationFeeOption: MigrationFeeOption.Customizable,
-      migrationFee: { feePercentage: CAMPAIGN.restorationPercent, creatorFeePercentage: 0 },
+      migrationFee: { feePercentage: payoutPercent, creatorFeePercentage: 0 },
       migratedPoolFee: {
         collectFeeMode: MigratedCollectFeeMode.QuoteToken,
         dynamicFee: DammV2DynamicFeeMode.Disabled,
-        poolFeeBps: CAMPAIGN.tradingFeeBps,
+        poolFeeBps: feeBps,
         baseFeeMode: DammV2BaseFeeMode.FeeTimeSchedulerLinear,
       },
     },
@@ -67,7 +92,7 @@ export function filmCurve(targetSol: number = CAMPAIGN.targetSol) {
       cliffDurationFromMigrationTime: 0,
     },
     activationType: ActivationType.Timestamp,
-    percentageSupplyOnMigration: 10,
+    percentageSupplyOnMigration: poolTokensPercent,
     migrationQuoteThreshold: targetSol,
   });
 }

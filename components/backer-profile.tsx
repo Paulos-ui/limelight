@@ -99,7 +99,7 @@ export function BackerProfile({ address, own = false }: { address: string; own?:
         <p>{titles}</p>
         <p>Restored with the help of</p>
         <h1>{name}</h1>
-        <p>Sample campaigns on Solana devnet</p>
+        <p>Sample campaigns, not real restorations</p>
       </section>
       <div className="share">
         {own && <button type="button" className="primary" onClick={shareOnX}>Share on X</button>}
@@ -119,7 +119,7 @@ function FilmGifts({ film }: { film: BackedFilm }) {
       <h2>{film.title}, {film.year}</h2>
       <dl className="totals">
         <div><dt>Frames paid for</dt><dd>{number(framesWorth(film.netSol, film.targetSol, FRAME_COUNT), 1)}</dd></div>
-        <div><dt>Devnet SOL given</dt><dd>{number(Math.max(0, film.netSol), 3)}</dd></div>
+        <div><dt>{film.cluster === "mainnet" ? "SOL spent" : "Devnet SOL given"}</dt><dd>{number(Math.max(0, film.netSol), 3)}</dd></div>
         <div><dt>{film.symbol} held</dt><dd>{number(film.tokens, 0)}</dd></div>
       </dl>
       <ul className="gifts">
@@ -127,7 +127,7 @@ function FilmGifts({ film }: { film: BackedFilm }) {
           <li key={trade.signature}>
             <span>{trade.sol > 0 ? "Gave" : "Sold back for"} {number(Math.abs(trade.sol), 5)} SOL</span>
             <span>{trade.name ? `Signed ${trade.name}` : `${number(Math.abs(trade.tokens), 0)} ${film.symbol}`}</span>
-            <a href={explorer("tx", trade.signature)} target="_blank" rel="noreferrer">
+            <a href={explorer("tx", trade.signature, film.cluster)} target="_blank" rel="noreferrer">
               {trade.time ? new Date(trade.time * 1000).toLocaleDateString("en", { day: "numeric", month: "long", year: "numeric" }) : "See it on Solana"}
             </a>
           </li>

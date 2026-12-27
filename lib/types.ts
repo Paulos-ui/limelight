@@ -1,6 +1,9 @@
+import type { Cluster } from "./cluster";
+
 export type Credit = { name: string; signature: string; time: number | null };
 
 export type CampaignState = {
+  cluster: Cluster;
   pool: string;
   mint: string;
   progress: number;
@@ -13,6 +16,7 @@ export type CampaignState = {
 export type BackerTrade = { signature: string; time: number | null; sol: number; tokens: number; name: string | null };
 
 export type BackedFilm = {
+  cluster: Cluster;
   title: string;
   year: number;
   symbol: string;

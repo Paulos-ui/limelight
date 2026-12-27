@@ -1,17 +1,17 @@
 "use client";
 import { getAssociatedTokenAddressSync } from "@solana/spl-token";
-import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { CAMPAIGN, explorer } from "@/lib/campaign";
 import { NAME_LIMIT } from "@/lib/credits";
+import { waitForConfirmation } from "@/lib/confirm";
 import { friendlyError } from "@/lib/errors";
 import { buildTrade, quoteTrade, toUnits } from "@/lib/trade";
 import type { CampaignState } from "@/lib/types";
 import Link from "next/link";
+import { useClusterConnection } from "./use-cluster-connection";
 import { useWalletDialog } from "./wallet-dialog";
-
-const AMOUNTS = ["0.05", "0.125", "0.25"];
 
 type Status =
   | { step: "idle" }
@@ -21,17 +21,22 @@ type Status =
 
 type Props = {
   symbol: string;
+  amounts: readonly string[];
+  experiment: boolean;
   data: CampaignState | null;
   name: string;
   onName: (name: string) => void;
   onTraded: () => Promise<void>;
 };
 
-export function BackForm({ symbol, data, name, onName, onTraded }: Props) {
-  const { connection } = useConnection();
+export function BackForm({ symbol, amounts, experiment, data, name, onName, onTraded }: Props) {
+  const cluster = data?.cluster ?? "devnet";
+  const real = cluster === "mainnet";
+  const connection = useClusterConnection(cluster);
   const { connected, connecting, publicKey, sendTransaction } = useWallet();
   const openWallets = useWalletDialog();
-  const [amount, setAmount] = useState(AMOUNTS[0]!);
+  const [amount, setAmount] = useState(amounts[0]!);
+  const [agreed, setAgreed] = useState(false);
   const [holding, setHolding] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>({ step: "idle" });
   const working = status.step === "working";
@@ -69,9 +74,8 @@ export function BackForm({ symbol, data, name, onName, onTraded }: Props) {
 
       setStatus({ step: "working", message: "Approve it in your wallet…" });
       const signature = await sendTransaction(tx, connection);
-      setStatus({ step: "working", message: "Waiting for devnet to confirm…" });
-      const result = await connection.confirmTransaction({ signature, ...latest }, "confirmed");
-      if (result.value.err) throw new Error("The transaction failed on chain. Your tokens did not move.");
+      setStatus({ step: "working", message: "Waiting for Solana to confirm…" });
+      await waitForConfirmation(connection, signature, latest.lastValidBlockHeight);
 
       const received = quote.expectedOut.toLocaleString("en", { maximumFractionDigits: side === "buy" ? 0 : 4 });
       setStatus({
@@ -84,7 +88,7 @@ export function BackForm({ symbol, data, name, onName, onTraded }: Props) {
       });
       await Promise.all([onTraded(), readHolding()]);
     } catch (error) {
-      setStatus({ step: "failed", message: friendlyError(error) });
+      setStatus({ step: "failed", message: friendlyError(error, cluster) });
     }
   }
 
@@ -109,9 +113,9 @@ export function BackForm({ symbol, data, name, onName, onTraded }: Props) {
       </p>
 
       <fieldset disabled={complete}>
-        <legend>Devnet SOL to give</legend>
+        <legend>{real ? "Real SOL to spend" : "Devnet SOL to give"}</legend>
         <div className="amounts">
-          {AMOUNTS.map((value) => (
+          {amounts.map((value) => (
             <label key={value}>
               <input type="radio" name="amount" value={value} checked={amount === value} onChange={() => setAmount(value)} />
               <span>{value}</span>
@@ -120,14 +124,21 @@ export function BackForm({ symbol, data, name, onName, onTraded }: Props) {
         </div>
       </fieldset>
 
+      {real && (
+        <label className="agree">
+          <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
+          <span>I understand this is real money, it pays for no restoration, and I could lose all of it.</span>
+        </label>
+      )}
+
       <div className="wallets">
         {connected ? (
-          <button type="submit" className="primary" disabled={!data || working || complete}>
-            {complete ? "Every frame is saved" : `Give ${amount} SOL`}
+          <button type="submit" className="primary" disabled={!data || working || complete || (real && !agreed)}>
+            {complete ? "The target is met" : experiment ? `Buy with ${amount} SOL` : `Give ${amount} SOL`}
           </button>
         ) : (
-          <button type="button" className="primary" onClick={openWallets}>
-            {connecting ? "Connecting…" : "Connect wallet to give"}
+          <button type="button" className="primary" onClick={() => openWallets(cluster)}>
+            {connecting ? "Connecting…" : experiment ? "Connect wallet" : "Connect wallet to give"}
           </button>
         )}
       </div>
@@ -144,7 +155,7 @@ export function BackForm({ symbol, data, name, onName, onTraded }: Props) {
       <p className={`status ${status.step}`} role="status">
         {status.step !== "idle" && status.message}{" "}
         {status.step === "done" && (
-          <a href={explorer("tx", status.signature)} target="_blank" rel="noreferrer">
+          <a href={explorer("tx", status.signature, cluster)} target="_blank" rel="noreferrer">
             See the transaction
           </a>
         )}{" "}

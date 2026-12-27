@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CampaignApp } from "@/components/campaign-app";
-import { FILMS, findFilm } from "@/lib/films";
+import { EXPERIMENT, FILMS, findFilm } from "@/lib/films";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return FILMS.map(({ slug }) => ({ slug }));
+  return [...FILMS, EXPERIMENT].map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

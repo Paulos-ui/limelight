@@ -14,7 +14,7 @@ export function OwnProfile() {
         Connect the wallet you give with. Your profile shows your name in the credits, the frames you helped save and
         every gift you made. It is read from Solana, so there is no account to create.
       </p>
-      <button type="button" className="primary" onClick={open}>{connecting ? "Connecting…" : "Connect wallet"}</button>
+      <button type="button" className="primary" onClick={() => open()}>{connecting ? "Connecting…" : "Connect wallet"}</button>
     </main>
   );
 }
