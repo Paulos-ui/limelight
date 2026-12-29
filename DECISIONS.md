@@ -49,3 +49,8 @@ Anyone can attach a memo to a transaction that mentions the pool. The site only 
 - Added short clips cut from the public domain films, with the damage laid over them. They pause off screen and stay still for people who ask for reduced motion.
 - Every page says that payments use free test money.
 - Wrote The Test Reel, a 0.1 SOL mainnet experiment that pays nobody and locks what it raises. It stays hidden until it is launched. The launch page works only on my own machine, and my wallet signs each step.
+
+## 29 December 2026
+- Rehearsed The Test Reel twice on devnet through the private launch page. Solana shows 0% paid to the launcher, a 0.1 SOL target, 100% of the liquidity permanently locked, a 0.25% fee, and a token nobody can mint, freeze or edit.
+- Meteora's mainnet keeper only finishes pools whose target is 10 SOL or more, so the launch page has a third step that finishes the pool from the launcher's wallet. It refuses before the target is met, and costs about 0.008 SOL.
+- The launch page reads the existing launch record, so finishing can happen days after launching.

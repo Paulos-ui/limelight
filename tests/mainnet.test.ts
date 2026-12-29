@@ -4,7 +4,7 @@ import { canForward } from "@/lib/cluster";
 import { waitForConfirmation } from "@/lib/confirm";
 import { experimentCurve, filmCurve } from "@/lib/curve";
 import { friendlyError } from "@/lib/errors";
-import { launchDesk } from "@/lib/launch-desk";
+import { finishState, launchDesk } from "@/lib/launch-desk";
 
 describe("the experiment's terms", () => {
   it("pays nobody and locks all the liquidity", () => {
@@ -51,5 +51,13 @@ describe("the launch desk", () => {
     expect(launchDesk({ LAUNCH_DESK: "on", LAUNCH_CLUSTER: "mainnet", VERCEL: "1" })).toBeNull();
     expect(launchDesk({ LAUNCH_DESK: "on" })).toBe("devnet");
     expect(launchDesk({ LAUNCH_DESK: "on", LAUNCH_CLUSTER: "mainnet" })).toBe("mainnet");
+  });
+});
+
+describe("finishing the pool", () => {
+  it("waits for the target, then allows one finish", () => {
+    expect(finishState(99_999_999n, 100_000_000n, false)).toBe("waiting");
+    expect(finishState(100_000_000n, 100_000_000n, false)).toBe("ready");
+    expect(finishState(100_000_001n, 100_000_000n, true)).toBe("done");
   });
 });

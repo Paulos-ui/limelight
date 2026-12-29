@@ -5,3 +5,11 @@ export function launchDesk(env: Record<string, string | undefined> = process.env
   if (env.VERCEL || env.LAUNCH_DESK !== "on") return null;
   return env.LAUNCH_CLUSTER === "mainnet" ? "mainnet" : "devnet";
 }
+
+export type FinishState = "waiting" | "ready" | "done";
+
+/** Whether the pool can be moved to its permanent home yet. Amounts are in lamports. */
+export function finishState(held: bigint, target: bigint, migrated: boolean): FinishState {
+  if (migrated) return "done";
+  return held >= target ? "ready" : "waiting";
+}

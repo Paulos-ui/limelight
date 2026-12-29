@@ -1,5 +1,11 @@
 "use client";
-import { deriveDbcPoolAddress, DynamicBondingCurveClient } from "@meteora-ag/dynamic-bonding-curve-sdk";
+import {
+  DAMM_V2_MIGRATION_FEE_ADDRESS,
+  deriveDammV2PoolAddress,
+  deriveDbcPoolAddress,
+  DynamicBondingCurveClient,
+  MigrationFeeOption,
+} from "@meteora-ag/dynamic-bonding-curve-sdk";
 import { NATIVE_MINT } from "@solana/spl-token";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { Keypair, PublicKey, type Transaction } from "@solana/web3.js";
@@ -10,6 +16,8 @@ import { waitForConfirmation } from "@/lib/confirm";
 import { experimentCurve } from "@/lib/curve";
 import { friendlyError } from "@/lib/errors";
 import { EXPERIMENT } from "@/lib/films";
+import type { DeskRecord } from "@/lib/launch";
+import { finishState } from "@/lib/launch-desk";
 import { useClusterConnection } from "./use-cluster-connection";
 import { useWalletDialog } from "./wallet-dialog";
 
@@ -17,19 +25,22 @@ type Terms = { config: string; configSignature: string };
 type Done = Terms & { mint: string; pool: string; poolSignature: string };
 
 /** Launches the experiment from the owner's own wallet. The wallet signs each step; this page never sees its key. */
-export function LaunchDesk({ cluster }: { cluster: Cluster }) {
+export function LaunchDesk({ cluster, launched }: { cluster: Cluster; launched: DeskRecord | null }) {
   const connection = useClusterConnection(cluster);
   const { publicKey, signTransaction } = useWallet();
   const openWallets = useWalletDialog();
-  const [terms, setTerms] = useState<Terms | null>(null);
-  const [done, setDone] = useState<Done | null>(null);
+  const [terms, setTerms] = useState<Terms | null>(launched && { config: launched.config, configSignature: launched.configSignature });
+  const [done, setDone] = useState<Done | null>(launched && { ...launched });
+  const [finished, setFinished] = useState<{ migrationSignature: string; permanentPool: string } | null>(
+    launched?.migrationSignature && launched.permanentPool ? { migrationSignature: launched.migrationSignature, permanentPool: launched.permanentPool } : null,
+  );
   const [message, setMessage] = useState("");
   const [working, setWorking] = useState(false);
   const [typed, setTyped] = useState("");
   const phrase = cluster === "mainnet" ? "REAL SOL" : "TEST";
   const ready = Boolean(publicKey && signTransaction) && typed === phrase && !working;
 
-  async function send(tx: Transaction, extra: Keypair): Promise<string> {
+  async function send(tx: Transaction, ...extras: Keypair[]): Promise<string> {
     if (!publicKey || !signTransaction) throw new Error("Connect a wallet first.");
     const latest = await connection.getLatestBlockhash("confirmed");
     tx.feePayer = publicKey;
@@ -39,7 +50,7 @@ export function LaunchDesk({ cluster }: { cluster: Cluster }) {
     setMessage("Read it in your wallet, then approve it there.");
     // The wallet signs first, so it can check the transaction before the new account's signature is added.
     const signed = await signTransaction(tx);
-    signed.partialSign(extra);
+    if (extras.length) signed.partialSign(...extras);
     const signature = await connection.sendRawTransaction(signed.serialize());
     setMessage("Waiting for Solana to confirm…");
     await waitForConfirmation(connection, signature, latest.lastValidBlockHeight);
@@ -98,6 +109,41 @@ export function LaunchDesk({ cluster }: { cluster: Cluster }) {
       setMessage(saved.ok ? "Launched and recorded." : "Launched, but not recorded. Copy the addresses below before you close this page.");
     });
 
+  const finish = () =>
+    run(async () => {
+      const pool = new PublicKey(done!.pool);
+      const client = new DynamicBondingCurveClient(connection, "confirmed");
+      const state = await client.state.getPool(pool);
+      const config = state && (await client.state.getPoolConfig(state.poolState.config));
+      if (!state || !config) throw new Error("The pool was not found.");
+      const held = BigInt(state.poolState.quoteReserve.toString());
+      const target = BigInt(config.migrationQuoteThreshold.toString());
+      const now = finishState(held, target, state.poolState.isMigrated === 1);
+      if (now === "waiting") {
+        setMessage(`The target isn't met yet: ${Number(held) / 1e9} of ${Number(target) / 1e9} SOL. Finish it once it is.`);
+        return;
+      }
+      if (now === "done") {
+        setMessage("This pool is already finished.");
+        return;
+      }
+      const dammConfig = DAMM_V2_MIGRATION_FEE_ADDRESS[MigrationFeeOption.Customizable]!;
+      const { transaction, firstPositionNftKeypair, secondPositionNftKeypair } = await client.migration.migrateToDammV2({
+        pool,
+        payer: publicKey!,
+        dammConfig,
+      });
+      const migrationSignature = await send(transaction, firstPositionNftKeypair, secondPositionNftKeypair);
+      const permanentPool = deriveDammV2PoolAddress(dammConfig, new PublicKey(done!.mint), NATIVE_MINT).toBase58();
+      setFinished({ migrationSignature, permanentPool });
+      const saved = await fetch("/api/launch", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ step: "finish", migrationSignature, permanentPool }),
+      });
+      setMessage(saved.ok ? "Finished and recorded. What was raised is now locked for good." : "Finished, but not recorded. Copy the addresses below before you close this page.");
+    });
+
   return (
     <main id="main" className="about launch-desk">
       <h1>Launch desk</h1>
@@ -119,6 +165,12 @@ export function LaunchDesk({ cluster }: { cluster: Cluster }) {
       <p className="share">
         <button type="button" className="primary" disabled={!ready || Boolean(terms)} onClick={() => void setRules()}>1. Set the rules</button>
         <button type="button" className="primary" disabled={!ready || !terms || Boolean(done)} onClick={() => void create()}>2. Create the token</button>
+        <button type="button" className="primary" disabled={!ready || !done || Boolean(finished)} onClick={() => void finish()}>3. Finish the pool</button>
+      </p>
+      <p>
+        Step 3 is for later, once people have filled the target. It moves what was raised into the permanent pool and
+        locks it there. Meteora only does this automatically for targets of 10 SOL or more, so it has to be done here.
+        Cost: about 0.01 SOL.
       </p>
       <p role="status">{message}</p>
       {terms && <p>Rules: <a href={explorer("address", terms.config, cluster)}>{terms.config}</a></p>}
@@ -127,6 +179,12 @@ export function LaunchDesk({ cluster }: { cluster: Cluster }) {
           <li>Pool: <a href={explorer("address", done.pool, cluster)}>{done.pool}</a></li>
           <li>Token: <a href={explorer("address", done.mint, cluster)}>{done.mint}</a></li>
           <li>Transaction: <a href={explorer("tx", done.poolSignature, cluster)}>{done.poolSignature}</a></li>
+        </ul>
+      )}
+      {finished && (
+        <ul className="addresses">
+          <li>Permanent pool: <a href={explorer("address", finished.permanentPool, cluster)}>{finished.permanentPool}</a></li>
+          <li>Finishing transaction: <a href={explorer("tx", finished.migrationSignature, cluster)}>{finished.migrationSignature}</a></li>
         </ul>
       )}
     </main>

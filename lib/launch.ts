@@ -13,6 +13,9 @@ export type Launch = {
   launchedAt: string;
 };
 
+/** A launch that may have been finished from the launch desk. */
+export type DeskRecord = Launch & { fundedSignature?: string; migrationSignature?: string; permanentPool?: string; finishedAt?: string };
+
 /** A launch that reached its target, with the transaction that proves each step. */
 export type Rescue = Launch & {
   fundedSignature: string;

@@ -122,7 +122,7 @@ export function PayBox({ symbol, title, problem, amounts, experiment, data, name
   return (
     <form className="pay" id="pay" onSubmit={submit}>
       <h2>{experiment ? "Run the test" : `Help save ${title}`}</h2>
-      <FundingBar data={data} problem={problem} />
+      <FundingBar data={data} problem={problem} experiment={experiment} />
 
       <fieldset disabled={complete}>
         <legend>Choose an amount</legend>

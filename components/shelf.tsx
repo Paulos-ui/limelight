@@ -58,7 +58,7 @@ function OpenRow({ film, seed }: { film: OpenFilm; seed: number }) {
       <div>
         <h2><Link href={href}>{film.title}</Link></h2>
         <p>{film.experiment ? film.found : `${film.maker}, ${film.year}. ${film.found}`}</p>
-        <FundingBar data={data} problem={problem} />
+        <FundingBar data={data} problem={problem} experiment={Boolean(film.experiment)} />
         <Link className="primary" href={href}>{film.experiment ? "See the experiment" : "Help save it"}</Link>
       </div>
     </li>
