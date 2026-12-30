@@ -11,12 +11,13 @@ const LINKS = [
 
 export function AppHeader() {
   const path = usePathname();
+  const dark = path === "/app" || path.startsWith("/app/watch");
   return (
-    <header className="site-header in-app">
-      <Link href="/" className="home-link"><img src="/brand/icon-black.svg" alt="Limelight home" /></Link>
+    <header className={dark ? "site-header in-app dark" : "site-header in-app"}>
+      <Link href="/" className="home-link"><img src={dark ? "/brand/icon-on-dark.svg" : "/brand/icon-black.svg"} alt="Limelight home" /></Link>
       <nav aria-label="App">
         {LINKS.map(({ href, label }) => (
-          <Link key={href} href={href} aria-current={path === href || (href === "/app" && path.startsWith("/app/film")) ? "page" : undefined}>{label}</Link>
+          <Link key={href} href={href} aria-current={path === href || (href === "/app" && (path.startsWith("/app/film") || path.startsWith("/app/watch"))) ? "page" : undefined}>{label}</Link>
         ))}
       </nav>
       <WalletButton />
