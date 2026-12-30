@@ -4,6 +4,7 @@ import { CAMPAIGN, explorer } from "@/lib/campaign";
 import { findFilm } from "@/lib/films";
 import { currentFrame, FRAME_COUNT, frameDamage, framesSaved } from "@/lib/frames";
 import { CreditRoll } from "./credit-roll";
+import { type Finished, FinishedBox } from "./finished-box";
 import { FilmStrip } from "./film-strip";
 import { MovingFrame } from "./moving-frame";
 import { PayBar } from "./pay-bar";
@@ -12,7 +13,7 @@ import { StillFrame } from "./still-frame";
 import { useCampaign } from "./use-campaign";
 
 /** The film is looked up here because its stills and colours are client data. */
-export function CampaignApp({ slug }: { slug: string }) {
+export function CampaignApp({ slug, finished }: { slug: string; finished?: Finished | null }) {
   const film = findFilm(slug)!;
   const { data, problem, refresh } = useCampaign(slug);
   const [name, setName] = useState("");
@@ -38,7 +39,11 @@ export function CampaignApp({ slug }: { slug: string }) {
             {film.experiment ? "The countdown clears as the target fills." : "The marks show how much of the film still needs paying for. They clear as people help."}
           </p>
         </div>
-        <PayBox symbol={film.tokenSymbol} title={film.title} amounts={film.amounts} experiment={Boolean(film.experiment)} data={data} problem={problem} name={name} onName={setName} onTraded={refresh} />
+        {finished ? (
+          <FinishedBox finished={finished} data={data} problem={problem} experiment={Boolean(film.experiment)} />
+        ) : (
+          <PayBox symbol={film.tokenSymbol} title={film.title} amounts={film.amounts} experiment={Boolean(film.experiment)} data={data} problem={problem} name={name} onName={setName} onTraded={refresh} />
+        )}
       </div>
 
       <section className="film-story">
@@ -96,7 +101,7 @@ export function CampaignApp({ slug }: { slug: string }) {
           </details>
         </div>
       </section>
-      {!data?.complete && <PayBar title={film.title} percent={data ? Math.floor(progress * 100) : null} />}
+      {!finished && !data?.complete && <PayBar title={film.title} percent={data ? Math.floor(progress * 100) : null} />}
     </main>
   );
 }
