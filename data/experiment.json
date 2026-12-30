@@ -1,0 +1,13 @@
+{
+  "cluster": "mainnet",
+  "config": "J6qzYi73tU2fX7w2377aH7yVDNmMDqHT8frHbk6rjqKR",
+  "mint": "2JXPZMoCTGnHEe4rRHiCvTUbGPVEktH5kbR2a76qSdYB",
+  "pool": "GZ8SYXzV2Dw2p6zFswjuZyDc5gtZ4EuD9GJPNMoWF1ru",
+  "launcher": "9isfqn5W6povsyKgGVVrHAg6hZCRbxscwJXmbfQNbHH",
+  "configSignature": "3HUjzYat588wr2iNdLGXUeNgiqptYPFX76nMhvNVs3UMwMfBbu5kJBzvKzxCkFt8Ji8AFah4SFUD8hj5ytQU4y4u",
+  "poolSignature": "5UvuFP348qDEBuubN1pyUmLYm2DaEJNAyu6pV6t21xmYN5DBB6F6tNgHfzB5DNz5x62aKDjGEDaFWw4aekg5FeWt",
+  "launchedAt": "2026-12-30T19:22:47.328Z",
+  "migrationSignature": "3ZiJB1PSMfWjco5b7MfU23FFjLvnGyKKtsPBcKtUPWovFn2ZaGXj7KxQEmJGv9b297V916apVB8utRn38kaFPnsw",
+  "permanentPool": "H15piYz8NvGnGHNd6kpLHuHgNoVKGeRxTRxGGBJZezj",
+  "finishedAt": "2026-12-30T19:23:13.014Z"
+}
