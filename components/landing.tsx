@@ -12,8 +12,13 @@ const STEPS = [
   { title: "Watch it come back", text: "When the target is met, the film opens for everyone, with its supporters in the end credits.", clip: CLIPS.frankenstein, tint: "#ffe2a8" },
 ];
 
-const QUESTIONS = [
-  ["Is this real money?", "Not yet. This is a test version, so payments use free test money and cost you nothing."],
+const QUESTIONS = (realMoney: boolean) => [
+  [
+    "Is this real money?",
+    realMoney
+      ? "Not for the films. They use free test money and cost you nothing. The one exception is The Test Reel, a small experiment on Solana's main network that uses real SOL and pays for no restoration."
+      : "Not yet. This is a test version, so payments use free test money and cost you nothing.",
+  ],
   ["How do I pay?", "From a Solana wallet, an app such as Phantom or Solflare that holds your money. It shows the amount first, and nothing leaves it until you approve."],
   ["Do I need an account?", "No. There is no sign-up, email or password. Your wallet is only needed when you pay or want to see your own profile."],
   ["What do I get?", "Your name in the credits, a title card you can share, and some supporter tokens. The tokens are a thank-you. They are not a share in the film or an investment, and they may be worth nothing."],
@@ -21,9 +26,9 @@ const QUESTIONS = [
   ["Who holds the money?", `Meteora, an exchange on Solana, holds it until the target is met. Then ${CAMPAIGN.restorationPercent}% goes to the restoration wallet and the rest stays locked for trading. In this test version, that wallet is my own.`],
   ["Can my name be removed?", "No. It is part of the public payment record, so please use a nickname if you prefer."],
   ["Are these films really being restored?", "No. They are already safe, which is why I chose them for the test. A real campaign needs a film archive to partner with it first, and none has yet."],
-] as const;
+];
 
-export function Landing({ experimentLive }: { experimentLive: boolean }) {
+export function Landing({ experimentLive, realMoney }: { experimentLive: boolean; realMoney: boolean }) {
   return (
     <main id="main">
       <section className="hero">
@@ -88,7 +93,7 @@ export function Landing({ experimentLive }: { experimentLive: boolean }) {
       <section className="questions" id="questions">
         <h2>Questions</h2>
         <div>
-          {QUESTIONS.map(([question, answer]) => (
+          {QUESTIONS(realMoney).map(([question, answer]) => (
             <details key={question}><summary>{question}</summary><p>{answer}</p></details>
           ))}
         </div>

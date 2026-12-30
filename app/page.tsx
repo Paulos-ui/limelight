@@ -8,7 +8,7 @@ export default function Page() {
   return (
     <>
       <SiteHeader />
-      <Landing experimentLive={readLaunch(EXPERIMENT.record) !== null} />
+      <Landing experimentLive={readLaunch(EXPERIMENT.record) !== null} realMoney={readLaunch(EXPERIMENT.record)?.cluster === "mainnet"} />
       <SiteFooter />
     </>
   );

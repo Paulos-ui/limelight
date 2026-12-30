@@ -231,6 +231,7 @@
   .film-gifts h2 { font-size: 38px; }
   .film-gifts .totals { margin: 26px 0 36px; }
 
+  .test-notice.real { background: var(--rust); color: #fff; }
   .test-notice { padding: 8px var(--gutter); background: var(--ink); color: var(--glow); text-align: center; font-size: 15px; font-weight: 600; }
   .secondary { display: inline-block; padding: 15px 28px; border: 2px solid var(--ink); border-radius: 40px; font-weight: 600; font-size: 19px; line-height: 1.3; text-decoration: none; }
   .secondary:hover { background: var(--ink); color: var(--glow); }

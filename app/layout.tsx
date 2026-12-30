@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk, Young_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { TestNotice } from "@/components/test-notice";
+import { EXPERIMENT } from "@/lib/films";
+import { readLaunch } from "@/lib/launch";
 import "./globals.css";
 
 const display = Young_Serif({ subsets: ["latin", "latin-ext"], weight: "400", variable: "--font-display" });
@@ -19,7 +21,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${display.variable} ${text.variable}`}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <TestNotice />
+        <TestNotice realMoney={readLaunch(EXPERIMENT.record)?.cluster === "mainnet"} />
         {children}
       </body>
     </html>
