@@ -1,7 +1,9 @@
 import { explorer } from "@/lib/campaign";
 import type { CampaignState } from "@/lib/types";
 
-export function CreditRoll({ data, heading = "Restored with the help of" }: { data: CampaignState | null; heading?: string }) {
+type Props = { data: CampaignState | null; heading?: string; closed?: boolean; closingNote?: string };
+
+export function CreditRoll({ data, heading = "Restored with the help of", closed = false, closingNote }: Props) {
   return (
     <section className="credits" id="credits">
       <h2>{heading}</h2>
@@ -14,7 +16,7 @@ export function CreditRoll({ data, heading = "Restored with the help of" }: { da
           ))}
         </ul>
       ) : (
-        <p>{data ? "No names yet. Yours could open the credits." : "The credits are loading."}</p>
+        <p>{!data ? "The credits are loading." : closed ? (closingNote ?? "The launch closed before anyone left a name.") : "No names yet. Yours could open the credits."}</p>
       )}
     </section>
   );

@@ -13,6 +13,7 @@
     "rescue:devnet": "tsx scripts/rescue.ts"
   },
   "dependencies": {
+    "@meteora-ag/cp-amm-sdk": "^1.6.0",
     "@meteora-ag/dynamic-bonding-curve-sdk": "^2.0.1",
     "@solana/spl-token": "^0.4.15",
     "@solana/wallet-adapter-base": "^0.9.28",
