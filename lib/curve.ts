@@ -13,6 +13,7 @@ import {
   TokenType,
 } from "@meteora-ag/dynamic-bonding-curve-sdk";
 import { CAMPAIGN } from "./campaign";
+import type { LaunchFee } from "./films";
 
 type Terms = {
   targetSol: number;
@@ -22,6 +23,8 @@ type Terms = {
   /** Share of the tokens kept back for the permanent pool. */
   poolTokensPercent: number;
   authority: TokenAuthorityOption;
+  /** A falling launch fee. Without it the fee stays at feeBps. */
+  launchFee?: LaunchFee;
 };
 
 /** The DBC config for one film. The migration fee is what pays the restoration. */
@@ -37,11 +40,11 @@ export function filmCurve(targetSol: number = CAMPAIGN.targetSol) {
 }
 
 /** The experiment pays nobody. Everything raised is locked in its permanent pool, and its token can't be changed later. */
-export function experimentCurve(targetSol: number) {
-  return curveFor({ targetSol, feeBps: 25, payoutPercent: 0, poolTokensPercent: 40, authority: TokenAuthorityOption.Immutable });
+export function experimentCurve(targetSol: number, launchFee?: LaunchFee) {
+  return curveFor({ targetSol, feeBps: 25, payoutPercent: 0, poolTokensPercent: 40, authority: TokenAuthorityOption.Immutable, launchFee });
 }
 
-function curveFor({ targetSol, feeBps, payoutPercent, poolTokensPercent, authority }: Terms) {
+function curveFor({ targetSol, feeBps, payoutPercent, poolTokensPercent, authority, launchFee }: Terms) {
   return buildCurve({
     token: {
       tokenType: TokenType.SPLToken,
@@ -52,15 +55,25 @@ function curveFor({ targetSol, feeBps, payoutPercent, poolTokensPercent, authori
       leftover: 0,
     },
     fee: {
-      baseFeeParams: {
-        baseFeeMode: BaseFeeMode.FeeSchedulerLinear,
-        feeSchedulerParam: {
-          startingFeeBps: feeBps,
-          endingFeeBps: feeBps,
-          numberOfPeriod: 0,
-          totalDuration: 0,
-        },
-      },
+      baseFeeParams: launchFee
+        ? {
+            baseFeeMode: BaseFeeMode.FeeSchedulerExponential,
+            feeSchedulerParam: {
+              startingFeeBps: launchFee.startBps,
+              endingFeeBps: launchFee.endBps,
+              numberOfPeriod: launchFee.periods,
+              totalDuration: launchFee.seconds,
+            },
+          }
+        : {
+            baseFeeMode: BaseFeeMode.FeeSchedulerLinear,
+            feeSchedulerParam: {
+              startingFeeBps: feeBps,
+              endingFeeBps: feeBps,
+              numberOfPeriod: 0,
+              totalDuration: 0,
+            },
+          },
       dynamicFeeEnabled: false,
       collectFeeMode: CollectFeeMode.QuoteToken,
       creatorTradingFeePercentage: 0,

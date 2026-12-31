@@ -26,7 +26,13 @@ export type OpenFilm = {
   amounts: readonly string[];
   /** Set for the launch that is only an experiment, which needs different words everywhere. */
   experiment?: { uri: string };
+  /** Shown in the credits once a finished launch has no names. */
+  closingNote?: string;
+  /** A launch fee that starts high and falls, so a bot buying in the first seconds pays most of its SOL in fees. */
+  launchFee?: LaunchFee;
 };
+
+export type LaunchFee = { startBps: number; endBps: number; periods: number; seconds: number };
 
 const FILM_AMOUNTS = ["0.05", "0.125", "0.25"];
 
@@ -93,10 +99,49 @@ export const EXPERIMENT: OpenFilm = {
   tint: { page: "#e79a84", glow: "#ffd9cc", deep: "#5a1a1a", frame: "#ffb8a3" },
   amounts: ["0.01", "0.025", "0.05"],
   experiment: { uri: "https://limelight-ivory.vercel.app/token/test-reel.json" },
+  closingNote:
+    "No names. One wallet bought the whole 0.1 SOL target 2 seconds after the pool went live, before anyone else could pay. The public record below shows that buy.",
 };
+
+/** The second experiment, launched with the fee that the first one lacked. It stays hidden until its launch is recorded. */
+export const SECOND_REEL: OpenFilm = {
+  slug: "reel-two",
+  title: "Reel Two",
+  year: 2026,
+  maker: "Limelight",
+  tokenName: "Limelight Reel Two",
+  tokenSymbol: "REELTWO",
+  targetSol: 1,
+  record: "reel-two.json",
+  found: "The second experiment, built so a bot can't take the whole launch in 2 seconds. It pays for no restoration.",
+  story: [
+    "On The Test Reel, one wallet bought the whole 0.1 SOL target 2 seconds after the pool went live. Reel Two is the same experiment with a guard against that.",
+    "The fee on every purchase starts at 50% and falls to 1% over the first 10 minutes. A bot that buys in the first seconds pays half its SOL in fees, while people who arrive a few minutes later pay little. The target is 1 SOL, ten times bigger.",
+    "Until the target is met, anyone can sell their tokens back for SOL. Nothing raised pays for a restoration and none of it is paid out to me. At the target, everything raised is locked in the token's permanent pool.",
+  ],
+  history: "https://en.wikipedia.org/wiki/Film_leader",
+  stills: TEST_STILLS,
+  tint: { page: "#9fc58a", glow: "#e2f4d6", deep: "#1f3d1a", frame: "#c4e3b2" },
+  amounts: ["0.01", "0.025", "0.05"],
+  experiment: { uri: "https://limelight-ivory.vercel.app/token/reel-two.json" },
+  launchFee: { startBps: 5000, endBps: 100, periods: 10, seconds: 600 },
+};
+
+/** Experiments the launch desk can launch, in the order they were made. */
+export const REELS: readonly OpenFilm[] = [EXPERIMENT, SECOND_REEL];
+
+export function findReel(slug: string | null | undefined): OpenFilm | null {
+  return REELS.find((film) => film.slug === slug) ?? null;
+}
+
+/** The fee a purchase pays this many seconds after launch, in basis points. It falls by the same share each period. */
+export function launchFeeBps(fee: LaunchFee, secondsSinceLaunch: number): number {
+  const period = Math.min(fee.periods, Math.max(0, Math.floor(secondsSinceLaunch / (fee.seconds / fee.periods))));
+  return Math.round(fee.startBps * (fee.endBps / fee.startBps) ** (period / fee.periods));
+}
 
 export const SAVED_FILM = { slug: "frankenstein", title: RESCUE.film, year: RESCUE.year, tokenSymbol: RESCUE.tokenSymbol, targetSol: RESCUE.targetSol } as const;
 
 export function findFilm(slug: string | null | undefined): OpenFilm | null {
-  return [...FILMS, EXPERIMENT].find((film) => film.slug === slug) ?? null;
+  return [...FILMS, ...REELS].find((film) => film.slug === slug) ?? null;
 }

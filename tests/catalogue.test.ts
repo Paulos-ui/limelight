@@ -15,16 +15,18 @@ describe("the film catalogue", () => {
   });
 
   it("fills every row and never lists a film twice in one row", () => {
-    for (const row of homeRows(true)) {
+    for (const row of homeRows(["test-reel", "reel-two"])) {
       expect(row.cards.length, row.title).toBeGreaterThan(0);
       expect(new Set(row.cards.map((card) => card.key)).size, row.title).toBe(row.cards.length);
     }
   });
 
-  it("only shows the real-money experiment once it is launched", () => {
-    const saving = (live: boolean) => homeRows(live)[0]!.cards.map((card) => card.key);
-    expect(saving(false)).not.toContain("test-reel");
-    expect(saving(true)).toContain("test-reel");
+  it("only shows each real-money experiment once it is launched", () => {
+    const saving = (live: string[]) => homeRows(live)[0]!.cards.map((card) => card.key);
+    expect(saving([])).not.toContain("test-reel");
+    expect(saving(["test-reel"])).toContain("test-reel");
+    expect(saving(["test-reel"])).not.toContain("reel-two");
+    expect(saving(["test-reel", "reel-two"])).toContain("reel-two");
   });
 
   it("finds films by their address", () => {

@@ -4,7 +4,7 @@ import { LAMPORTS_PER_SOL, PublicKey } from "@solana/web3.js";
 import { CAMPAIGN } from "./campaign";
 import { connectionFor } from "./connection";
 import { readCredit } from "./credits";
-import { EXPERIMENT, FILMS, SAVED_FILM } from "./films";
+import { FILMS, REELS, SAVED_FILM } from "./films";
 import { type Launch, readLaunch } from "./launch";
 import type { BackedFilm, Backer, BackerTrade } from "./types";
 import { readTrade } from "./verify";
@@ -26,7 +26,7 @@ type FilmFacts = Pick<BackedFilm, "title" | "year" | "symbol" | "targetSol">;
 /** Everything a profile shows, across every film that has launched. */
 export async function readBacker(owner: PublicKey): Promise<Backer> {
   const films = [
-    ...[...FILMS, EXPERIMENT].map((film) => ({ record: film.record, title: film.title, year: film.year, symbol: film.tokenSymbol, targetSol: film.targetSol })),
+    ...[...FILMS, ...REELS].map((film) => ({ record: film.record, title: film.title, year: film.year, symbol: film.tokenSymbol, targetSol: film.targetSol })),
     { record: "rescue.json", title: SAVED_FILM.title, year: SAVED_FILM.year, symbol: SAVED_FILM.tokenSymbol, targetSol: SAVED_FILM.targetSol },
   ];
   const read = await Promise.all(

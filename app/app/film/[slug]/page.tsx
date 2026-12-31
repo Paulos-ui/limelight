@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CampaignApp } from "@/components/campaign-app";
-import { EXPERIMENT, FILMS, findFilm } from "@/lib/films";
+import { FILMS, findFilm, REELS } from "@/lib/films";
 import { type DeskRecord, readLaunch } from "@/lib/launch";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -9,7 +9,7 @@ type Props = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [...FILMS, EXPERIMENT].map(({ slug }) => ({ slug }));
+  return [...FILMS, ...REELS].map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -23,5 +23,5 @@ export default async function Page({ params }: Props) {
   if (!film || !record) notFound();
   const { cluster, permanentPool, migrationSignature, finishedAt } = record;
   const finished = permanentPool && migrationSignature && finishedAt ? { cluster, permanentPool, migrationSignature, finishedAt } : null;
-  return <CampaignApp slug={film.slug} finished={finished} />;
+  return <CampaignApp slug={film.slug} finished={finished} launchedAt={record.launchedAt} />;
 }

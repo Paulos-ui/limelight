@@ -11,6 +11,7 @@ import { buildTrade, quoteTrade, toUnits } from "@/lib/trade";
 import type { CampaignState } from "@/lib/types";
 import { frameLabel, framesWorth } from "@/lib/format";
 import { FRAME_COUNT } from "@/lib/frames";
+import { type LaunchFee, launchFeeBps } from "@/lib/films";
 import Link from "next/link";
 import { FundingBar } from "./funding-bar";
 import { useClusterConnection } from "./use-cluster-connection";
@@ -33,9 +34,11 @@ type Props = {
   name: string;
   onName: (name: string) => void;
   onTraded: () => Promise<void>;
+  launchFee?: LaunchFee;
+  launchedAt?: string;
 };
 
-export function PayBox({ symbol, title, problem, amounts, experiment, data, name, onName, onTraded }: Props) {
+export function PayBox({ symbol, title, problem, amounts, experiment, data, name, onName, onTraded, launchFee, launchedAt }: Props) {
   const cluster = data?.cluster ?? "devnet";
   const real = cluster === "mainnet";
   const connection = useClusterConnection(cluster);
@@ -48,6 +51,7 @@ export function PayBox({ symbol, title, problem, amounts, experiment, data, name
   const [estimate, setEstimate] = useState<number | null>(null);
   const working = status.step === "working";
   const complete = data?.complete ?? false;
+  const feeNow = useLaunchFee(launchFee, launchedAt);
 
   const readHolding = useCallback(async () => {
     if (!publicKey || !data) return setHolding(null);
@@ -142,9 +146,14 @@ export function PayBox({ symbol, title, problem, amounts, experiment, data, name
 
       <dl className="summary">
         <div><dt>You pay</dt><dd>{amount} {real ? "SOL" : "test SOL"}</dd></div>
+        {feeNow !== null && <div><dt>Launch fee now</dt><dd>{feeNow / 100}%</dd></div>}
         {!experiment && <div><dt>This covers</dt><dd>{frames > 0 ? frameLabel(frames) : "Working it out"}</dd></div>}
         <div><dt>You receive</dt><dd>{estimate === null ? "Supporter tokens" : `About ${estimate.toLocaleString("en", { maximumFractionDigits: 0 })} supporter tokens`}</dd></div>
       </dl>
+
+      {feeNow !== null && launchFee && feeNow > launchFee.endBps && (
+        <p className="warn">The launch fee is still falling, and selling back pays it too. Waiting a few minutes costs you less.</p>
+      )}
 
       {real && (
         <label className="agree">
@@ -191,4 +200,20 @@ export function PayBox({ symbol, title, problem, amounts, experiment, data, name
       </details>
     </form>
   );
+}
+
+/** The launch fee right now, updated every few seconds while it is still falling. Null when the film has none. */
+function useLaunchFee(fee: LaunchFee | undefined, launchedAt: string | undefined): number | null {
+  // Starts at 0 so the server and the browser draw the same thing; the clock is read once the page is in the browser.
+  const [now, setNow] = useState(0);
+  const start = launchedAt ? Date.parse(launchedAt) : NaN;
+  const done = !fee || Number.isNaN(start) || (now > 0 && now - start > fee.seconds * 1000);
+  useEffect(() => {
+    setNow(Date.now());
+    if (done) return;
+    const timer = setInterval(() => setNow(Date.now()), 5000);
+    return () => clearInterval(timer);
+  }, [done]);
+  if (!fee || Number.isNaN(start) || now === 0) return null;
+  return launchFeeBps(fee, (now - start) / 1000);
 }

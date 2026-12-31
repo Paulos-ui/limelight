@@ -28,7 +28,7 @@ const QUESTIONS = (realMoney: boolean) => [
   ["Are these films really being restored?", "No. They are already safe, which is why I chose them for the test. A real campaign needs a film archive to partner with it first, and none has yet."],
 ];
 
-export function Landing({ experimentLive, realMoney }: { experimentLive: boolean; realMoney: boolean }) {
+export function Landing({ live, realMoney }: { live: readonly string[]; realMoney: boolean }) {
   return (
     <main id="main">
       <section className="hero">
@@ -73,7 +73,7 @@ export function Landing({ experimentLive, realMoney }: { experimentLive: boolean
 
       <section id="films" className="home-films">
         <h2>Films you can help</h2>
-        <FilmRows experimentLive={experimentLive} />
+        <FilmRows live={live} />
       </section>
 
       <section className="money" id="money">

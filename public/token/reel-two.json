@@ -1,0 +1,7 @@
+{
+  "name": "Limelight Reel Two",
+  "symbol": "REELTWO",
+  "description": "The second experiment in launching a token on Limelight, with a launch fee that falls from 50% to 1% over 10 minutes to blunt bots. It is not a film, it pays for no restoration, and it gives you no rights or returns. It may be worth nothing.",
+  "image": "https://limelight-ivory.vercel.app/film/test-reel/1.jpg",
+  "external_url": "https://limelight-ivory.vercel.app/app/film/reel-two"
+}

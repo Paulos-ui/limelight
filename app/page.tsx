@@ -1,5 +1,4 @@
-import { EXPERIMENT } from "@/lib/films";
-import { readLaunch } from "@/lib/launch";
+import { liveReels, realReels } from "@/lib/reels";
 import { Landing } from "@/components/landing";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -8,7 +7,7 @@ export default function Page() {
   return (
     <>
       <SiteHeader />
-      <Landing experimentLive={readLaunch(EXPERIMENT.record) !== null} realMoney={readLaunch(EXPERIMENT.record)?.cluster === "mainnet"} />
+      <Landing live={liveReels()} realMoney={realReels().length > 0} />
       <SiteFooter />
     </>
   );

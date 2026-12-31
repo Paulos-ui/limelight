@@ -1,6 +1,6 @@
 import { RESCUE } from "./campaign";
 import { type Clip, CLIPS } from "./clips";
-import { EXPERIMENT, FILMS, type OpenFilm } from "./films";
+import { FILMS, type OpenFilm, REELS } from "./films";
 
 export type Genre = "Horror" | "Science fiction" | "Comedy" | "Drama" | "Crime";
 
@@ -164,8 +164,8 @@ export const FRANKENSTEIN_CARD: Card = {
 export type Row = { title: string; note?: string; cards: readonly Card[] };
 
 /** The rows on the home page, top to bottom. A film can sit in more than one. */
-export function homeRows(experimentLive: boolean): Row[] {
-  const saving = [...FILMS.map(savingCard), ...(experimentLive ? [savingCard(EXPERIMENT)] : [])];
+export function homeRows(live: readonly string[]): Row[] {
+  const saving = [...FILMS.map(savingCard), ...REELS.filter((reel) => live.includes(reel.slug)).map(savingCard)];
   const byGenre = (genre: Genre): Card[] => [
     ...FILMS.filter((film) => SAVING_GENRES[film.slug]?.includes(genre)).map(savingCard),
     ...(genre === "Horror" ? [FRANKENSTEIN_CARD] : []),

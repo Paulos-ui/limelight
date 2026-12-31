@@ -15,7 +15,7 @@ import type { Cluster } from "@/lib/cluster";
 import { waitForConfirmation } from "@/lib/confirm";
 import { experimentCurve } from "@/lib/curve";
 import { friendlyError } from "@/lib/errors";
-import { EXPERIMENT } from "@/lib/films";
+import { findReel } from "@/lib/films";
 import type { DeskRecord } from "@/lib/launch";
 import { finishState } from "@/lib/launch-desk";
 import { useClusterConnection } from "./use-cluster-connection";
@@ -25,7 +25,8 @@ type Terms = { config: string; configSignature: string };
 type Done = Terms & { mint: string; pool: string; poolSignature: string };
 
 /** Launches the experiment from the owner's own wallet. The wallet signs each step; this page never sees its key. */
-export function LaunchDesk({ cluster, launched }: { cluster: Cluster; launched: DeskRecord | null }) {
+export function LaunchDesk({ slug, cluster, launched }: { slug: string; cluster: Cluster; launched: DeskRecord | null }) {
+  const reel = findReel(slug)!;
   const connection = useClusterConnection(cluster);
   const { publicKey, signTransaction } = useWallet();
   const openWallets = useWalletDialog();
@@ -78,7 +79,7 @@ export function LaunchDesk({ cluster, launched }: { cluster: Cluster; launched: 
         leftoverReceiver: publicKey!,
         payer: publicKey!,
         quoteMint: NATIVE_MINT,
-        ...experimentCurve(EXPERIMENT.targetSol),
+        ...experimentCurve(reel.targetSol, reel.launchFee),
       });
       setTerms({ configSignature: await send(tx, config), config: config.publicKey.toBase58() });
       setMessage("The rules are set. Now create the token.");
@@ -92,9 +93,9 @@ export function LaunchDesk({ cluster, launched }: { cluster: Cluster; launched: 
       const tx = await client.creator.createPool({
         baseMint: mint.publicKey,
         config,
-        name: EXPERIMENT.tokenName,
-        symbol: EXPERIMENT.tokenSymbol,
-        uri: EXPERIMENT.experiment!.uri,
+        name: reel.tokenName,
+        symbol: reel.tokenSymbol,
+        uri: reel.experiment!.uri,
         payer: publicKey!,
         poolCreator: publicKey!,
       });
@@ -104,7 +105,7 @@ export function LaunchDesk({ cluster, launched }: { cluster: Cluster; launched: 
       const saved = await fetch("/api/launch", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...result, launcher: publicKey!.toBase58() }),
+        body: JSON.stringify({ ...result, film: reel.slug, launcher: publicKey!.toBase58() }),
       });
       setMessage(saved.ok ? "Launched and recorded." : "Launched, but not recorded. Copy the addresses below before you close this page.");
     });
@@ -139,20 +140,26 @@ export function LaunchDesk({ cluster, launched }: { cluster: Cluster; launched: 
       const saved = await fetch("/api/launch", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ step: "finish", migrationSignature, permanentPool }),
+        body: JSON.stringify({ step: "finish", film: reel.slug, migrationSignature, permanentPool }),
       });
       setMessage(saved.ok ? "Finished and recorded. What was raised is now locked for good." : "Finished, but not recorded. Copy the addresses below before you close this page.");
     });
 
   return (
     <main id="main" className="about launch-desk">
-      <h1>Launch desk</h1>
+      <h1>Launch desk: {reel.title}</h1>
       <p><b>{cluster === "mainnet" ? "Solana mainnet. This spends real SOL and can't be undone." : "Solana devnet. This is a rehearsal with free test SOL."}</b></p>
       <ul>
-        <li>Token: {EXPERIMENT.tokenName} ({EXPERIMENT.tokenSymbol}), 1,000,000 of them, and its details can never be changed</li>
-        <li>Target: {EXPERIMENT.targetSol} SOL. The price rises 2.25 times from the first token to the target</li>
+        <li>Token: {reel.tokenName} ({reel.tokenSymbol}), 1,000,000 of them, and its details can never be changed</li>
+        <li>Target: {reel.targetSol} SOL. The price rises 2.25 times from the first token to the target</li>
+        {reel.launchFee && (
+          <li>
+            Launch fee: {reel.launchFee.startBps / 100}% at launch, falling to {reel.launchFee.endBps / 100}% over the first{" "}
+            {reel.launchFee.seconds / 60} minutes, so a bot that buys at once pays half its SOL in fees
+          </li>
+        )}
         <li>Paid out to me: nothing. At the target, everything left after Meteora&apos;s own fees is locked in the permanent pool</li>
-        <li>Trading fee: 0.25%, the lowest Meteora allows. My share can be claimed by the wallet that launches</li>
+        <li>{reel.launchFee ? "Fee once the permanent pool opens" : "Trading fee"}: 0.25%, the lowest Meteora allows. My share can be claimed by the wallet that launches</li>
         <li>Cost: about 0.02 SOL</li>
       </ul>
       <p>

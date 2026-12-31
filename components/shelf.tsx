@@ -3,27 +3,27 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { RESCUE } from "@/lib/campaign";
 import { CLIPS } from "@/lib/clips";
-import { EXPERIMENT, FILMS, type OpenFilm } from "@/lib/films";
+import { FILMS, type OpenFilm, REELS } from "@/lib/films";
 import { currentFrame, frameDamage } from "@/lib/frames";
 import { FundingBar } from "./funding-bar";
 import { MovingFrame } from "./moving-frame";
 import { StillFrame } from "./still-frame";
 import { useCampaign } from "./use-campaign";
 
-export function Shelf({ experimentLive }: { experimentLive: boolean }) {
+export function Shelf({ live }: { live: readonly string[] }) {
   return (
     <main id="main" className="shelf">
       <div className="shelf-head">
         <h1>Films you can help</h1>
         <p>Pick one, choose an amount and add your name to its credits. When a film is fully funded, it opens here for everyone to watch.</p>
       </div>
-      <FilmRows experimentLive={experimentLive} />
+      <FilmRows live={live} />
     </main>
   );
 }
 
 /** Every film on Limelight. Each one plays with as much damage as it still has. */
-export function FilmRows({ experimentLive }: { experimentLive: boolean }) {
+export function FilmRows({ live }: { live: readonly string[] }) {
   return (
     <ul>
       {FILMS.map((film, i) => <OpenRow key={film.slug} film={film} seed={31 + i * 8} />)}
@@ -36,7 +36,7 @@ export function FilmRows({ experimentLive }: { experimentLive: boolean }) {
           <Link className="primary" href="/app/premiere">Watch the film</Link>
         </div>
       </li>
-      {experimentLive && <OpenRow film={EXPERIMENT} seed={90} />}
+      {REELS.filter((reel) => live.includes(reel.slug)).map((reel, i) => <OpenRow key={reel.slug} film={reel} seed={90 + i * 8} />)}
     </ul>
   );
 }

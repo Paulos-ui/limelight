@@ -2,19 +2,21 @@ import { PublicKey } from "@solana/web3.js";
 import { NextResponse } from "next/server";
 import fs from "node:fs";
 import path from "node:path";
-import { EXPERIMENT } from "@/lib/films";
+import { findReel } from "@/lib/films";
 import { type DeskRecord, type Launch, readLaunch } from "@/lib/launch";
 import { launchDesk } from "@/lib/launch-desk";
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
-const file = () => path.join(process.cwd(), "data", EXPERIMENT.record);
 
 /** Records a launch, or the step that finished it, in `data/`. Works only on the machine running the launch desk. */
 export async function POST(request: Request) {
   const cluster = launchDesk();
   if (!cluster) return NextResponse.json({ error: "off" }, { status: 404 });
   const body = (await request.json()) as Record<string, string>;
-  const existing = readLaunch(EXPERIMENT.record) as DeskRecord | null;
+  const reel = findReel(body.film);
+  if (!reel) return NextResponse.json({ error: "unknown-film" }, { status: 400 });
+  const file = () => path.join(process.cwd(), "data", reel.record);
+  const existing = readLaunch(reel.record) as DeskRecord | null;
   if (body.step === "finish") {
     if (!existing || existing.cluster !== cluster) return NextResponse.json({ error: "not-launched" }, { status: 404 });
     if (existing.migrationSignature) return NextResponse.json({ error: "already-finished" }, { status: 409 });

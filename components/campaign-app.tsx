@@ -13,7 +13,7 @@ import { StillFrame } from "./still-frame";
 import { useCampaign } from "./use-campaign";
 
 /** The film is looked up here because its stills and colours are client data. */
-export function CampaignApp({ slug, finished }: { slug: string; finished?: Finished | null }) {
+export function CampaignApp({ slug, finished, launchedAt }: { slug: string; finished?: Finished | null; launchedAt?: string }) {
   const film = findFilm(slug)!;
   const { data, problem, refresh } = useCampaign(slug);
   const [name, setName] = useState("");
@@ -40,9 +40,9 @@ export function CampaignApp({ slug, finished }: { slug: string; finished?: Finis
           </p>
         </div>
         {finished ? (
-          <FinishedBox finished={finished} data={data} problem={problem} experiment={Boolean(film.experiment)} />
+          <FinishedBox finished={finished} data={data} problem={problem} experiment={Boolean(film.experiment)} symbol={film.tokenSymbol} />
         ) : (
-          <PayBox symbol={film.tokenSymbol} title={film.title} amounts={film.amounts} experiment={Boolean(film.experiment)} data={data} problem={problem} name={name} onName={setName} onTraded={refresh} />
+          <PayBox symbol={film.tokenSymbol} title={film.title} amounts={film.amounts} experiment={Boolean(film.experiment)} data={data} problem={problem} name={name} onName={setName} onTraded={refresh} launchFee={film.launchFee} launchedAt={launchedAt} />
         )}
       </div>
 
@@ -79,7 +79,7 @@ export function CampaignApp({ slug, finished }: { slug: string; finished?: Finis
         </div>
       </section>
 
-      <CreditRoll data={data} heading={film.experiment ? "Tested by" : undefined} />
+      <CreditRoll data={data} heading={film.experiment ? "Tested by" : undefined} closed={Boolean(finished)} closingNote={film.closingNote} />
 
       <section className="records">
         <h2>Check it yourself</h2>
