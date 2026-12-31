@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { CAMPAIGN, explorer } from "@/lib/campaign";
-import { readLaunch } from "@/lib/launch";
+import { EXPERIMENT } from "@/lib/films";
+import { type DeskRecord, readLaunch } from "@/lib/launch";
 
 export const metadata: Metadata = { title: "How it works" };
 
 export default function About() {
-  const launch = readLaunch();
+  const launch = readLaunch(EXPERIMENT.record) as DeskRecord | null;
   return (
     <>
     <SiteHeader />
@@ -25,10 +26,10 @@ export default function About() {
 
       <h2>How to try it</h2>
       <ol>
-        <li>Get a Solana wallet such as Phantom or Solflare, and set it to its test network, called devnet.</li>
-        <li>Get free test money from <a href="https://faucet.solana.com">faucet.solana.com</a>.</li>
-        <li>Pick a film, choose an amount, add your name and press pay.</li>
-        <li>Watch the film clear, then find your name in its credits.</li>
+        <li>Get a Solana wallet such as Phantom or Solflare, on Solana mainnet, with a little SOL in it.</li>
+        <li>Open a live launch, such as <a href="/app/film/test-reel">The Test Reel</a>.</li>
+        <li>Choose an amount, read what you get and the fee, then approve it in your wallet.</li>
+        <li>Check the receipt on the public record. Every payment shows there.</li>
       </ol>
 
       <h2>How it works underneath</h2>
@@ -43,20 +44,20 @@ export default function About() {
         wallet really received tokens.
       </p>
 
-      <h2>The first film</h2>
+      <h2>The first launch</h2>
       <p>
-        <a href="https://en.wikipedia.org/wiki/The_Evidence_of_the_Film">{CAMPAIGN.film}</a> was made in {CAMPAIGN.year} by
-        the {CAMPAIGN.studio}. Its only known copy was found in 1999 on the floor of a projection booth in Superior,
-        Montana. The rot you see on this site is drawn over clean stills to show the idea; the real print does not
-        look like that. The film is already preserved in the US National Film Registry, so it is an example here, not a film asking
-        for money.
+        The Test Reel went live on Solana mainnet on 30 December 2026. It has no film behind it and pays for no
+        restoration: it was built to prove the whole launch works with real SOL. It filled its 0.1 SOL target, and
+        everything raised moved into a DAMM v2 pool that is locked for good. One wallet bought the whole target 2
+        seconds after the pool opened, so the next launch, Reel Two, starts with a 50% fee that falls to 1% over 10
+        minutes. Anyone can still buy and sell The Test Reel&apos;s token on its locked pool.
       </p>
 
       <h2>Limits</h2>
       <ul>
-        <li>These are sample campaigns on devnet, for films that are already safe. No archive has partnered with Limelight yet.</li>
+        <li>No archive has partnered with Limelight yet, so no film restoration is raising money today. The Test Reel is an experiment and its token may be worth nothing.</li>
         <li>There is no automatic refund if a film misses its target. Backers can sell to the curve, possibly at a loss.</li>
-        <li>The restoration wallet is currently a single test wallet. A real campaign needs a shared wallet and an archive behind it.</li>
+        <li>A restoration campaign needs a shared wallet and an archive behind it before it launches.</li>
         <li>Names are public and permanent on Solana.</li>
       </ul>
 
@@ -64,9 +65,10 @@ export default function About() {
         <>
           <h2>Check it yourself</h2>
           <ul className="addresses">
-            <li>Sale (pool): <a href={explorer("address", launch.pool)}>{launch.pool}</a></li>
-            <li>Token: <a href={explorer("address", launch.mint)}>{launch.mint}</a></li>
-            <li>Config: <a href={explorer("address", launch.config)}>{launch.config}</a></li>
+            <li>Sale (pool): <a href={explorer("address", launch.pool, launch.cluster)}>{launch.pool}</a></li>
+            <li>Token: <a href={explorer("address", launch.mint, launch.cluster)}>{launch.mint}</a></li>
+            <li>Config: <a href={explorer("address", launch.config, launch.cluster)}>{launch.config}</a></li>
+            {launch.permanentPool && <li>Locked pool: <a href={explorer("address", launch.permanentPool, launch.cluster)}>{launch.permanentPool}</a></li>}
           </ul>
         </>
       )}

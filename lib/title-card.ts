@@ -27,7 +27,7 @@ export async function titleCard(name: string, film: string): Promise<Blob | null
   fit(film, 58, display, 230);
   fit("Restored with the help of", 36, text, 350);
   fit(name, 150, display, 520);
-  fit("Sample campaign, not a real restoration", 30, text, 650);
+  fit("An early launch. No restoration has been paid for yet", 30, text, 650);
   const logo = new Image();
   logo.src = "/brand/wordmark-on-dark.svg";
   await logo.decode();

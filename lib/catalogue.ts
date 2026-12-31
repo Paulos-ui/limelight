@@ -1,6 +1,5 @@
-import { RESCUE } from "./campaign";
-import { type Clip, CLIPS } from "./clips";
-import { FILMS, type OpenFilm, REELS } from "./films";
+import type { Clip } from "./clips";
+import { type OpenFilm, REELS } from "./films";
 
 export type Genre = "Horror" | "Science fiction" | "Comedy" | "Drama" | "Crime";
 
@@ -139,11 +138,6 @@ export type Card = {
   label: string;
 };
 
-const SAVING_GENRES: Record<string, readonly Genre[]> = {
-  "the-evidence-of-the-film": ["Crime", "Drama"],
-  "within-our-gates": ["Drama"],
-};
-
 const archiveCard = (film: ArchiveFilm): Card => ({
   key: film.slug, title: film.title, year: film.year, maker: film.maker, line: film.line,
   href: `/app/watch/${film.slug}`, clip: film.preview, label: `${film.minutes} min`,
@@ -155,28 +149,19 @@ const savingCard = (film: OpenFilm): Card => ({
   saving: film, label: film.experiment ? "Real SOL" : "Being saved",
 });
 
-export const FRANKENSTEIN_CARD: Card = {
-  key: "frankenstein", title: RESCUE.film, year: RESCUE.year, maker: RESCUE.studio,
-  line: "The first film saved on Limelight. Believed lost for years, until a collector turned out to have a print.",
-  href: "/app/premiere", clip: CLIPS.frankenstein, label: "Saved here",
-};
-
 export type Row = { title: string; note?: string; cards: readonly Card[] };
 
 /** The rows on the home page, top to bottom. A film can sit in more than one. */
 export function homeRows(live: readonly string[]): Row[] {
-  const saving = [...FILMS.map(savingCard), ...REELS.filter((reel) => live.includes(reel.slug)).map(savingCard)];
-  const byGenre = (genre: Genre): Card[] => [
-    ...FILMS.filter((film) => SAVING_GENRES[film.slug]?.includes(genre)).map(savingCard),
-    ...(genre === "Horror" ? [FRANKENSTEIN_CARD] : []),
-    ...ARCHIVE.filter((film) => film.genres.includes(genre)).map(archiveCard),
-  ];
-  return [
-    { title: "Being saved now", note: "Pay a little, clear some damage and get your name in the credits.", cards: saving },
-    { title: "Ready to watch", note: "Saved here or kept safe by archives. Free to watch, all of it.", cards: [FRANKENSTEIN_CARD, ...ARCHIVE.map(archiveCard)] },
+  const saving = REELS.filter((reel) => live.includes(reel.slug)).map(savingCard);
+  const byGenre = (genre: Genre): Card[] => ARCHIVE.filter((film) => film.genres.includes(genre)).map(archiveCard);
+  const rows: Row[] = [
+    { title: "Live on Solana mainnet", note: "Real SOL, on Meteora. Every payment is on the public record.", cards: saving },
+    { title: "Ready to watch", note: "Kept safe by archives. Free to watch, all of it.", cards: ARCHIVE.map(archiveCard) },
     { title: "Horror", cards: byGenre("Horror") },
     { title: "Comedy", cards: byGenre("Comedy") },
     { title: "Science fiction", cards: byGenre("Science fiction") },
     { title: "Drama and crime", cards: [...new Map([...byGenre("Drama"), ...byGenre("Crime")].map((card) => [card.key, card])).values()] },
   ];
+  return rows.filter((row) => row.cards.length > 0);
 }

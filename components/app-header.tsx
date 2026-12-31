@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ARCHIVE } from "@/lib/catalogue";
 import { WalletButton } from "./wallet-button";
 
 const LINKS = [
   { href: "/app", label: "Films" },
-  { href: "/app/premiere", label: "Watch" },
+  { href: `/app/watch/${ARCHIVE[0]!.slug}`, label: "Watch" },
   { href: "/app/profile", label: "Profile" },
 ];
 

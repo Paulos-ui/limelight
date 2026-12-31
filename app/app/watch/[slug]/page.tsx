@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArchivePlayer } from "@/components/archive-player";
 import { ARCHIVE, type ArchiveFilm, commonsPage, findArchiveFilm } from "@/lib/catalogue";
-import { FILMS } from "@/lib/films";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,8 +44,8 @@ export default async function Page({ params }: Props) {
       </section>
       <section className="watch-next">
         <h2>Not every film was this lucky</h2>
-        <p>{FILMS.length} films on Limelight still need help. Pay a little, clear some damage and get your name in the credits.</p>
-        <Link className="primary" href="/app">See the films being saved</Link>
+        <p>Limelight is built to raise money for films like this, on Solana mainnet. See what is live now.</p>
+        <Link className="primary" href="/app">See what is live</Link>
       </section>
       {more.length > 0 && (
         <section className="watch-more" aria-labelledby="more-title">

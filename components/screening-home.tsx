@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { Card, Row } from "@/lib/catalogue";
-import { FILMS } from "@/lib/films";
+import { EXPERIMENT } from "@/lib/films";
 import { useCampaign } from "./use-campaign";
 
 /** The inside of Limelight: one film across the screen, then rows to browse. */
@@ -15,7 +15,7 @@ export function ScreeningHome({ rows }: { rows: Row[] }) {
   );
 }
 
-const FEATURED = FILMS.find((film) => film.slug === "within-our-gates") ?? FILMS[0]!;
+const FEATURED = EXPERIMENT;
 
 function Feature() {
   const film = FEATURED;
@@ -39,18 +39,19 @@ function Feature() {
 
   return (
     <section className="feature" aria-labelledby="feature-title">
+      {!film.clip && <img className="feature-film" src={film.stills[film.stills.length - 1]!.src} alt={film.stills[film.stills.length - 1]!.alt} />}
       {film.clip && (
         <video ref={video} className="feature-film" src={film.clip.src} poster={film.clip.poster} muted loop playsInline autoPlay aria-label={film.clip.alt} />
       )}
       <div className="feature-text">
-        <p className="feature-kicker">Being saved now</p>
+        <p className="feature-kicker">Live on Solana mainnet</p>
         <h1 id="feature-title">{film.title}</h1>
         <p className="feature-meta">{film.year}, {film.maker}</p>
-        <p>{film.story[0]}</p>
+        <p>{film.found}</p>
         <Progress slug={film.slug} />
         <div className="feature-actions">
-          <Link className="primary" href={`/app/film/${film.slug}`}>Help save it</Link>
-          <Link className="secondary" href="/app/premiere">Watch a film saved here</Link>
+          <Link className="primary" href={`/app/film/${film.slug}`}>Open it</Link>
+          <Link className="secondary" href="/app/watch/nosferatu">Watch an old film</Link>
         </div>
       </div>
       {film.clip && (
@@ -161,7 +162,7 @@ function Progress({ slug }: { slug: string }) {
       <div className="bar" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label="Funded">
         <span style={{ width: `${percent}%` }} />
       </div>
-      <p>{percent}% funded, {Number(data.raisedSol.toFixed(3))} of {data.targetSol} test SOL</p>
+      <p>{percent}% funded, {Number(data.raisedSol.toFixed(3))} of {data.targetSol} {data.cluster === "mainnet" ? "SOL" : "test SOL"}</p>
     </div>
   );
 }

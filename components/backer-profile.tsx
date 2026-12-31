@@ -99,7 +99,7 @@ export function BackerProfile({ address, own = false }: { address: string; own?:
         <p>{titles}</p>
         <p>Restored with the help of</p>
         <h1>{name}</h1>
-        <p>Sample campaigns, not real restorations</p>
+        <p>Early launches. No film restoration has been paid for yet</p>
       </section>
       <div className="share">
         {own && <button type="button" className="primary" onClick={shareOnX}>Share on X</button>}

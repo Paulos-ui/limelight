@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { CAMPAIGN } from "@/lib/campaign";
+import { ARCHIVE } from "@/lib/catalogue";
 import { CLIPS } from "@/lib/clips";
 import { MovingFrame } from "./moving-frame";
 import { RestoreFrame } from "./restore-frame";
@@ -16,16 +17,16 @@ const QUESTIONS = (realMoney: boolean) => [
   [
     "Is this real money?",
     realMoney
-      ? "Not for the films. They use free test money and cost you nothing. The one exception is The Test Reel, a small experiment on Solana's main network that uses real SOL and pays for no restoration."
-      : "Not yet. This is a test version, so payments use free test money and cost you nothing.",
+      ? "Yes. Payments are real SOL on Solana mainnet, and every one is on the public record. The first launch, The Test Reel, filled its 0.1 SOL target and its pool is locked for good."
+      : "Payments go through Meteora on Solana. Check the film's page for which network it uses before you pay.",
   ],
   ["How do I pay?", "From a Solana wallet, an app such as Phantom or Solflare that holds your money. It shows the amount first, and nothing leaves it until you approve."],
   ["Do I need an account?", "No. There is no sign-up, email or password. Your wallet is only needed when you pay or want to see your own profile."],
   ["What do I get?", "Your name in the credits, a title card you can share, and some supporter tokens. The tokens are a thank-you. They are not a share in the film or an investment, and they may be worth nothing."],
   ["Can I get my money back?", "There is no automatic refund. Until a film reaches its target you can sell your supporter tokens back, but you may get less than you paid."],
-  ["Who holds the money?", `Meteora, an exchange on Solana, holds it until the target is met. Then ${CAMPAIGN.restorationPercent}% goes to the restoration wallet and the rest stays locked for trading. In this test version, that wallet is my own.`],
+  ["Who holds the money?", `Meteora, an exchange on Solana, holds it until the target is met. Then ${CAMPAIGN.restorationPercent}% goes to the restoration wallet and the rest stays locked for trading. The Test Reel pays no restoration wallet: everything it raised is locked in its pool.`],
   ["Can my name be removed?", "No. It is part of the public payment record, so please use a nickname if you prefer."],
-  ["Are these films really being restored?", "No. They are already safe, which is why I chose them for the test. A real campaign needs a film archive to partner with it first, and none has yet."],
+  ["Is a film being restored yet?", "Not yet. A restoration campaign needs a film archive to partner with it, and none has yet. The Test Reel came first to prove the launch works on mainnet with real SOL."],
 ];
 
 export function Landing({ live, realMoney }: { live: readonly string[]; realMoney: boolean }) {
@@ -37,7 +38,7 @@ export function Landing({ live, realMoney }: { live: readonly string[]; realMone
           <p>Old films are rotting in their cans. Help pay to restore one, watch it come back to life, and see your name in its credits.</p>
           <div className="hero-actions">
             <Link className="primary" href="/app">Choose a film</Link>
-            <Link className="secondary" href="/app/premiere">Watch a saved film</Link>
+            <Link className="secondary" href={`/app/watch/${ARCHIVE[0]!.slug}`}>Watch an old film</Link>
           </div>
         </div>
         <div>
@@ -72,7 +73,7 @@ export function Landing({ live, realMoney }: { live: readonly string[]; realMone
       </section>
 
       <section id="films" className="home-films">
-        <h2>Films you can help</h2>
+        <h2>Live on Solana mainnet</h2>
         <FilmRows live={live} />
       </section>
 
